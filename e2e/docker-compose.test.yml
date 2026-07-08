@@ -1,0 +1,33 @@
+# E2E test environment - fresh DB each run, different ports from Tilt (8080, 3001, 5432)
+# Usage: docker compose -p roadmap-test -f e2e/docker-compose.yml -f e2e/docker-compose.test.yml up -d
+#
+# E2E_SEED_FORCE on the seed service: always wipe + reseed so baseline data matches prisma/seed.ts
+# (User Authentication on Frontend @ sprint 0, etc.) even if the postgres volume already had rows.
+
+services:
+  postgres:
+    ports:
+      - "5433:5432"  # Avoid conflict with Tilt's 5432
+    volumes:
+      - postgres_test_data:/var/lib/postgresql/data
+
+  backend:
+    ports:
+      - "3002:3001"  # Avoid conflict with Tilt's 3001
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: Dockerfile.frontend
+      args:
+        NGINX_CONF: nginx.compose.conf
+    ports:
+      - "8010:80"  # Avoid conflict with Tilt's 8080
+
+  seed:
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/roadmap_scenarios?schema=public
+      E2E_SEED_FORCE: "1"
+
+volumes:
+  postgres_test_data:

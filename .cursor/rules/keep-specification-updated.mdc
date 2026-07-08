@@ -1,0 +1,53 @@
+---
+description: Keep Specification.md updated when features change
+alwaysApply: true
+---
+
+# Keep Specification.md Updated
+
+When making changes that affect product functionality, update `Specification.md` to reflect those changes.
+
+## When to Update
+
+Update the specification when:
+- Adding new features or components
+- Modifying existing feature behavior
+- Adding new API endpoints or data models
+- Changing UI/UX workflows
+- Adding new configuration options
+
+## What to Update
+
+Match the change to the appropriate section:
+- **Core Features**: List View, Calendar View, Quarterly Overview, Scenario Management
+- **New Features**: Auto-Schedule, Maintenance Sprints, Releases, CSV Import, Settings
+- **Data Model**: Add new entities or update existing ones
+- **Navigation**: Changes to app structure or routing
+
+## How to Update
+
+1. Read the current `Specification.md` to understand existing structure
+2. Add or modify the relevant section with:
+   - Clear capability descriptions
+   - Usage instructions if applicable
+   - Configuration options if applicable
+3. Keep formatting consistent with existing sections
+
+## Example
+
+When adding a new feature like "Export to PDF":
+```markdown
+### PDF Export
+
+Export roadmap views to PDF format.
+
+**Capabilities:**
+- Export Calendar View as PDF
+- Export Quarterly Overview as PDF
+- Configurable page orientation
+
+**Usage:**
+1. Navigate to the view you want to export
+2. Click the export button in the toolbar
+3. Select PDF format and options
+```

@@ -1,0 +1,34 @@
+---
+description: Generate concise conventional commit messages with bullet bodies
+alwaysApply: true
+---
+
+# Commit Message Format
+
+When asked to draft or generate a git commit message, output plain text in this exact shape:
+
+```text
+<type>: <short summary>
+
+- <bullet 1>
+- <bullet 2>
+```
+
+Use only these types:
+- `feat`
+- `fix`
+- `refactor`
+- `perf`
+- `test`
+- `docs`
+- `chore`
+- `ci`
+- `build`
+- `revert`
+
+Constraints:
+- Subject line is concise and <= 72 characters.
+- Use imperative style when possible.
+- Body has 1-3 bullets, each starting with `- `.
+- No markdown wrappers, explanations, or extra prose outside the commit message.
+- If uncertain about type, default to `chore`.

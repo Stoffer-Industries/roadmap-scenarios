@@ -1,0 +1,90 @@
+# Default values for roadmap-scenarios
+
+# Namespace (optional). Set when installing manually; leave empty if your deploy tool manages it.
+namespace: ""
+
+# Frontend configuration
+frontend:
+  replicaCount: 1
+  image:
+    repository: roadmap-scenarios-frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+# Backend configuration
+backend:
+  replicaCount: 1
+  image:
+    repository: roadmap-scenarios-backend
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 3001
+  env:
+    port: "3001"
+    # DATABASE_URL is constructed from postgres settings if postgres.enabled
+    # Override this directly if using external database
+    databaseUrl: ""
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 200m
+      memory: 256Mi
+
+# PostgreSQL configuration
+postgres:
+  enabled: true
+  image:
+    repository: postgres
+    tag: "16-alpine"
+    pullPolicy: IfNotPresent
+  auth:
+    database: roadmap_scenarios
+    username: postgres
+    password: postgres
+    useSecret: true
+  storage:
+    size: 5Gi
+    storageClass: ""
+  service:
+    port: 5432
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 200m
+      memory: 256Mi
+
+# Ingress configuration (optional)
+ingress:
+  enabled: false
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/x-frame-options: "SAMEORIGIN"
+    nginx.ingress.kubernetes.io/x-content-type-options: "nosniff"
+  hosts:
+    - host: roadmap.example.com
+  tls: []
+  # HTTP Basic Auth at ingress level
+  auth:
+    enabled: false
+    # Username for basic auth
+    username: roadmap
+    # Password - set via --set ingress.auth.password=xxx
+    password: ""
+    # Or use existing secret containing htpasswd file (key: auth)
+    # existingSecret: my-basic-auth-secret

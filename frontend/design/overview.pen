@@ -1,0 +1,3837 @@
+{
+  "version": "2.8",
+  "children": [
+    {
+      "type": "frame",
+      "id": "bi8Au",
+      "x": 0,
+      "y": 0,
+      "name": "Overview Page",
+      "clip": true,
+      "width": 1600,
+      "height": 900,
+      "fill": "#FFFFFF",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "P6ql0",
+          "name": "header",
+          "width": "fill_container",
+          "height": 80,
+          "stroke": {
+            "align": "inside",
+            "thickness": {
+              "bottom": 1
+            },
+            "fill": "#E5E7EB"
+          },
+          "padding": [
+            0,
+            24
+          ],
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "Hhk3H",
+              "name": "headerLeft",
+              "gap": 24,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "aTsEm",
+                  "name": "title",
+                  "fill": "#111827",
+                  "content": "Project Filters",
+                  "fontFamily": "Inter",
+                  "fontSize": 24,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "frame",
+                  "id": "53e9s",
+                  "name": "projectFilter",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "XOBfy",
+                      "name": "projectBubble1",
+                      "fill": "#1E40AF",
+                      "cornerRadius": 6,
+                      "padding": [
+                        4,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "SKwvB",
+                          "name": "pb1text",
+                          "fill": "#FFFFFF",
+                          "content": "Device F",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "bArwi",
+                      "name": "projectBubble2",
+                      "fill": "#047857",
+                      "cornerRadius": 6,
+                      "padding": [
+                        4,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "OqkK8",
+                          "name": "pb2text",
+                          "fill": "#FFFFFF",
+                          "content": "Device D",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WnlVG",
+                      "name": "projectBubble3",
+                      "fill": "#B45309",
+                      "cornerRadius": 6,
+                      "padding": [
+                        4,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "jeHCV",
+                          "name": "pb3text",
+                          "fill": "#FFFFFF",
+                          "content": "Device C",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MJFGn",
+                      "name": "projectBubble4",
+                      "fill": "#6366F1",
+                      "cornerRadius": 6,
+                      "padding": [
+                        4,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "QtpbC",
+                          "name": "pb4text",
+                          "fill": "#FFFFFF",
+                          "content": "Device E",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ZDrkS",
+              "name": "headerSpacer",
+              "width": "fill_container",
+              "height": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "7utu9",
+              "name": "headerRight",
+              "gap": 16,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "mXosw",
+                  "name": "baselineLabel",
+                  "fill": "#6B7280",
+                  "content": "Baseline Scenario:",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "APMDv",
+                  "name": "baselineDropdown",
+                  "width": 200,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 6,
+                  "stroke": {
+                    "align": "inside",
+                    "thickness": 1,
+                    "fill": "#D1D5DB"
+                  },
+                  "gap": 8,
+                  "padding": [
+                    8,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "vv92I",
+                      "name": "dropdownText",
+                      "fill": "#111827",
+                      "content": "Select scenario...",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "icon_font",
+                      "id": "yDtly",
+                      "name": "dropdownIcon",
+                      "width": 16,
+                      "height": 16,
+                      "iconFontName": "chevron-down",
+                      "iconFontFamily": "lucide",
+                      "fill": "#6B7280"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "oLzVe",
+                  "name": "addRowBtn",
+                  "fill": "#6366F1",
+                  "cornerRadius": 8,
+                  "gap": 8,
+                  "padding": [
+                    10,
+                    16
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon_font",
+                      "id": "1PKVA",
+                      "name": "addRowIcon",
+                      "width": 16,
+                      "height": 16,
+                      "iconFontName": "plus",
+                      "iconFontFamily": "lucide",
+                      "fill": "#FFFFFF"
+                    },
+                    {
+                      "type": "text",
+                      "id": "NhNp6",
+                      "name": "addRowText",
+                      "fill": "#FFFFFF",
+                      "content": "Add Section",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "rtdZX",
+          "name": "comparisonContainer",
+          "width": "fill_container",
+          "height": "fill_container",
+          "children": [
+            {
+              "type": "frame",
+              "id": "G7VUb",
+              "name": "contentArea",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "dyezs",
+                  "name": "tableWrapper",
+                  "clip": true,
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "hXkEM",
+                      "name": "quartersRow",
+                      "width": "fill_container",
+                      "height": 50,
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": {
+                          "bottom": 1
+                        },
+                        "fill": "#E5E7EB"
+                      },
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "TenFz",
+                          "name": "quartersRowLabel",
+                          "width": 200,
+                          "height": "fill_container",
+                          "fill": "#F9FAFB",
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": {
+                              "right": 1
+                            },
+                            "fill": "#E5E7EB"
+                          },
+                          "layout": "vertical",
+                          "padding": [
+                            0,
+                            16
+                          ],
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "6MNPE",
+                              "name": "quartersRowLabelText",
+                              "fill": "#6B7280",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Quarters",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "kANXk",
+                          "name": "scenarioAQuarters",
+                          "enabled": false,
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": {
+                              "right": 2
+                            },
+                            "fill": "#6366F1"
+                          },
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "HRWoN",
+                              "name": "quarter1A",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "WrYS0",
+                                  "name": "quarter1AText",
+                                  "fill": "#374151",
+                                  "content": "Q1 2025",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ftQo1",
+                              "name": "quarter2A",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "1t3gO",
+                                  "name": "quarter2AText",
+                                  "fill": "#374151",
+                                  "content": "Q2 2025",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "YE8RM",
+                              "name": "quarter3A",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "BiKTY",
+                                  "name": "quarter3AText",
+                                  "fill": "#374151",
+                                  "content": "Q3 2025",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "sMnzs",
+                              "name": "quarter4A",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": 0,
+                                "fill": "#E5E7EB"
+                              },
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "09rW3",
+                                  "name": "quarter4AText",
+                                  "fill": "#374151",
+                                  "content": "Q4 2025",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "4gmqp",
+                          "name": "scenarioBQuarters",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Z1oqj",
+                              "name": "quarter1B",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "40jhW",
+                                  "name": "quarter1BText",
+                                  "fill": "#374151",
+                                  "content": "Q1 2026",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "8zXo5",
+                              "name": "quarter2B",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "2so9x",
+                                  "name": "quarter2BText",
+                                  "fill": "#374151",
+                                  "content": "Q2 2026",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "42u14",
+                              "name": "quarter3B",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "msB28",
+                                  "name": "quarter3BText",
+                                  "fill": "#374151",
+                                  "content": "Q3 2026",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "b4qPt",
+                              "name": "quarter4B",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": 0,
+                                "fill": "#E5E7EB"
+                              },
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "kdmsk",
+                                  "name": "quarter4BText",
+                                  "fill": "#374151",
+                                  "content": "Q4 2026",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "73Fbc",
+                              "name": "quarter5B",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "NzU5K",
+                                  "name": "quarter5BText",
+                                  "fill": "#374151",
+                                  "content": "Q1 2027",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "WHL7V",
+                              "name": "quarter6B",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "coVNg",
+                                  "name": "quarter6BText",
+                                  "fill": "#374151",
+                                  "content": "Q2 2027",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "7B1h1",
+                              "name": "quarter7B",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "q6g02",
+                                  "name": "quarter7BText",
+                                  "fill": "#374151",
+                                  "content": "Q3 2027",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "TPkAj",
+                              "name": "quarter8B",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": 0,
+                                "fill": "#E5E7EB"
+                              },
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Ufpm2",
+                                  "name": "quarter8BText",
+                                  "fill": "#374151",
+                                  "content": "Q4 2027",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ovNDZ",
+                      "name": "deliverablesViewRow",
+                      "rotation": 0.007839042834951224,
+                      "width": 1600,
+                      "height": 286,
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": {
+                          "bottom": 1
+                        },
+                        "fill": "#E5E7EB"
+                      },
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "eJJDW",
+                          "name": "rowLabel",
+                          "width": 200,
+                          "height": "fill_container",
+                          "fill": "#F9FAFB",
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": {
+                              "right": 1
+                            },
+                            "fill": "#E5E7EB"
+                          },
+                          "layout": "vertical",
+                          "gap": 4,
+                          "padding": [
+                            12,
+                            16
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vl94u",
+                              "name": "rowLabelText",
+                              "fill": "#111827",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "By Deliverables",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "NAEGe",
+                          "name": "deliverablesViewColumnA",
+                          "enabled": false,
+                          "width": "fill_container",
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": {
+                              "right": 2
+                            },
+                            "fill": "#6366F1"
+                          },
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Z10EE",
+                              "name": "quarter1AContent",
+                              "width": "fill_container",
+                              "height": 60,
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "D5FQV",
+                              "name": "quarter2AContent",
+                              "width": "fill_container",
+                              "height": 60,
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Otiof",
+                              "name": "quarter3AContent",
+                              "width": "fill_container",
+                              "height": 60,
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "1LiCr",
+                              "name": "quarter4AContent",
+                              "width": "fill_container",
+                              "height": 60,
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": 0,
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "E76Y6",
+                          "name": "deliverablesViewColumnB",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "uaHcv",
+                              "name": "quarter1BContent",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "8KVoT",
+                              "name": "deliverablesViewQuarter2",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "PFKeA",
+                                  "name": "hwDelQ2Version",
+                                  "fill": "#111827",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "4.8.0",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Gku61",
+                                  "name": "milestone1",
+                                  "width": "fill_container",
+                                  "fill": "#BFDBFE",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#1E40AF"
+                                  },
+                                  "gap": 8,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "pl4pH",
+                                      "name": "projectBubble",
+                                      "fill": "#1E40AF",
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        4,
+                                        10
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "rVFnc",
+                                          "fill": "#FFFFFF",
+                                          "content": "Device F",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Ekhzn",
+                                      "name": "milestoneBubble",
+                                      "fill": "#E6A42E",
+                                      "cornerRadius": 6,
+                                      "gap": 6,
+                                      "padding": [
+                                        4,
+                                        10
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "dNUMd",
+                                          "fill": "#FFFFFF",
+                                          "content": "LAUNCH",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 11,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "AnAaP",
+                              "name": "deliverablesViewQuarter3",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "qZ2HZ",
+                                  "name": "hwDelQ3Version",
+                                  "fill": "#111827",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "5.0.0",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "bgYdZ",
+                                  "name": "milestone2",
+                                  "width": "fill_container",
+                                  "fill": "#A7F3D0",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#047857"
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "1Bvnj",
+                                      "name": "bubblesRow",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "RhoV4",
+                                          "name": "projectBubble",
+                                          "fill": "#1E40AF",
+                                          "cornerRadius": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "X1fOf",
+                                              "fill": "#FFFFFF",
+                                              "content": "Device D",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "9ytp3",
+                                          "name": "milestoneBubble",
+                                          "fill": "#E6A42E",
+                                          "cornerRadius": 6,
+                                          "gap": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "SjPB5",
+                                              "fill": "#FFFFFF",
+                                              "content": "LAUNCH",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "ADXPv",
+                                      "name": "hwDelQ3Feature1",
+                                      "width": "fill_container",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "EWXyl",
+                                          "name": "hwDelQ3Feature1Text",
+                                          "fill": "#374151",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "• Device D Companion B",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "JUwTF",
+                                          "name": "hwDelQ3Feature1Badge",
+                                          "fill": "#10B981",
+                                          "cornerRadius": 4,
+                                          "gap": 2,
+                                          "padding": [
+                                            2,
+                                            4
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "tYz5n",
+                                              "name": "hwDelQ3Feature1BadgeText",
+                                              "fill": "#FFFFFF",
+                                              "content": "(1Q)",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 7,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "p86EY",
+                                      "name": "hwDelQ3Feature2Container",
+                                      "width": "fill_container",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "hsM5P",
+                                          "name": "hwDelQ3Feature2Text",
+                                          "fill": "#374151",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "• Device D Companion A",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "sOMiD",
+                                          "name": "hwDelQ3Feature2BadgeNew",
+                                          "fill": "#10B981",
+                                          "cornerRadius": 4,
+                                          "gap": 2,
+                                          "padding": [
+                                            2,
+                                            4
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "JOHdF",
+                                              "name": "hwDelQ3Feature2BadgeNewText",
+                                              "fill": "#FFFFFF",
+                                              "content": "(1Q)",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 7,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "dVn1k",
+                                      "name": "hwDelQ3Feature3Container",
+                                      "width": "fill_container",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "d8eyp",
+                                          "name": "hwDelQ3Feature3Text",
+                                          "fill": "#374151",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "• Device D Companion C",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "RhVRu",
+                                          "name": "hwDelQ3Feature3BadgeNew",
+                                          "fill": "#10B981",
+                                          "cornerRadius": 4,
+                                          "gap": 2,
+                                          "padding": [
+                                            2,
+                                            4
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "r0kvQ",
+                                              "name": "hwDelQ3Feature3BadgeNewText",
+                                              "fill": "#FFFFFF",
+                                              "content": "(1Q)",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 7,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "fTwyX",
+                              "name": "deliverablesViewQuarter4",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": 0,
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "3Cnca",
+                                  "name": "hwDelQ4Version",
+                                  "fill": "#111827",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "5.1.0",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "r1ccn",
+                                  "name": "milestone3",
+                                  "width": "fill_container",
+                                  "fill": "#FCD34D",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#B45309"
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "4b9Oj",
+                                      "name": "bubblesRow",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "lEGs1",
+                                          "name": "projectBubble",
+                                          "fill": "#1E40AF",
+                                          "cornerRadius": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "6j67A",
+                                              "fill": "#FFFFFF",
+                                              "content": "Device C",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "Ep9ed",
+                                          "name": "milestoneBubble",
+                                          "fill": "#E6A42E",
+                                          "cornerRadius": 6,
+                                          "gap": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Jgjf4",
+                                              "fill": "#FFFFFF",
+                                              "content": "LAUNCH",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "x5LdT",
+                                      "name": "hwDelQ4Feature1",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Device C Companion B",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "HnkQY",
+                                      "name": "hwDelQ4Feature2",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Device C Companion A",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "vmUgw",
+                                      "name": "hwDelQ4Feature3",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Device C Companion C",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Mezdq",
+                                  "name": "milestone4",
+                                  "width": "fill_container",
+                                  "fill": "#FCA5A5",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#B91C1C"
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "beQ2U",
+                                      "name": "bubblesRow",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "3SptV",
+                                          "name": "projectBubble",
+                                          "fill": "#1E40AF",
+                                          "cornerRadius": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "MwRzq",
+                                              "fill": "#FFFFFF",
+                                              "content": "Device B",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "HyVoJ",
+                                          "name": "milestoneBubble",
+                                          "fill": "#E6A42E",
+                                          "cornerRadius": 6,
+                                          "gap": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "x5miy",
+                                              "fill": "#FFFFFF",
+                                              "content": "LAUNCH",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "NmNDX",
+                                  "name": "milestone5",
+                                  "width": "fill_container",
+                                  "fill": "#C4B5FD",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#5B21B6"
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "6MeSE",
+                                      "name": "bubblesRow",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "V7OGX",
+                                          "name": "projectBubble",
+                                          "fill": "#1E40AF",
+                                          "cornerRadius": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Dwp6v",
+                                              "fill": "#FFFFFF",
+                                              "content": "Device E",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "dWV8f",
+                                          "name": "milestoneBubble",
+                                          "fill": "#6366F1",
+                                          "cornerRadius": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Dt4Wf",
+                                              "fill": "#FFFFFF",
+                                              "content": "BETA",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Zv1g7",
+                                      "name": "hwDelQ4BetaFeature1",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Performance Pads",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "8FB5o",
+                                      "name": "hwDelQ4BetaFeature2",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Screen Channel Strips",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "KlH8A",
+                                      "name": "hwDelQ4BetaFeature3",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Smart fade",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "awFoB",
+                                      "name": "hwDelQ4BetaFeature4",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Screen Deck Controls",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "FfaNU",
+                                      "name": "hwDelQ4BetaFeature5",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• VU Meters",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "9wMRE",
+                              "name": "deliverablesViewQuarter5",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Bp8fb",
+                                  "name": "hwDelQ1_2027Version",
+                                  "fill": "#111827",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "5.3.0",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "bWPAO",
+                                  "name": "milestone6",
+                                  "width": "fill_container",
+                                  "fill": "#C4B5FD",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#5B21B6"
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "LiP4r",
+                                      "name": "bubblesRow",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "pLEZC",
+                                          "name": "projectBubble",
+                                          "fill": "#1E40AF",
+                                          "cornerRadius": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Ox7aH",
+                                              "fill": "#FFFFFF",
+                                              "content": "Device E",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "OHnhl",
+                                          "name": "milestoneBubble",
+                                          "fill": "#E6A42E",
+                                          "cornerRadius": 6,
+                                          "gap": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "QEnVT",
+                                              "fill": "#FFFFFF",
+                                              "content": "LAUNCH",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ElRtW",
+                                      "name": "hwDelQ1_2027Feature1",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Device E Companion B",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "8njf6",
+                                      "name": "hwDelQ1_2027Feature2",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Device E Companion A",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "vD4EZ",
+                                      "name": "hwDelQ1_2027Feature3",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Device E Companion C",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "8PaBN",
+                                      "name": "hwDelQ1_2027Feature4",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• What's new",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "qVMqW",
+                              "name": "quarter6Content",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "yyeQ4",
+                              "name": "quarter7Content",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "mat9M",
+                              "name": "quarter8Content",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": 0,
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "g1WsE",
+                      "name": "updatesViewRow",
+                      "width": 1592,
+                      "height": 200,
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": {
+                          "bottom": 1
+                        },
+                        "fill": "#E5E7EB"
+                      },
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "AiZJD",
+                          "name": "postLaunchLabel",
+                          "width": 200,
+                          "height": "fill_container",
+                          "fill": "#F9FAFB",
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": {
+                              "right": 1
+                            },
+                            "fill": "#E5E7EB"
+                          },
+                          "layout": "vertical",
+                          "gap": 4,
+                          "padding": [
+                            12,
+                            16
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "DcMF7",
+                              "name": "postLaunchText",
+                              "fill": "#111827",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "By Updates",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "wl2ox",
+                          "name": "updatesViewColumnA",
+                          "enabled": false,
+                          "width": "fill_container",
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": {
+                              "right": 2
+                            },
+                            "fill": "#6366F1"
+                          },
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "KjIRg",
+                              "name": "postLaunchAQ1",
+                              "width": "fill_container",
+                              "height": 60,
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "RHSUM",
+                              "name": "postLaunchAQ2",
+                              "width": "fill_container",
+                              "height": 60,
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "rjCrk",
+                              "name": "postLaunchAQ3",
+                              "width": "fill_container",
+                              "height": 60,
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "EqmtH",
+                              "name": "postLaunchAQ4",
+                              "width": "fill_container",
+                              "height": 60,
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": 0,
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "IlzJ4",
+                          "name": "updatesViewColumnB",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "bRQ42",
+                              "name": "updatesViewQuarter1",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "8QiQE",
+                                  "name": "hwUpdatesQ1Version2",
+                                  "fill": "#111827",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "5.0.0 (Mid March)",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "6nlpG",
+                                  "name": "milestone7",
+                                  "width": "fill_container",
+                                  "fill": "#CFFAFE",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#0891B2"
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "S6VjA",
+                                      "name": "bubblesRow",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "jS6RF",
+                                          "name": "projectBubble",
+                                          "fill": "#0891B2",
+                                          "cornerRadius": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "pqaX4",
+                                              "fill": "#FFFFFF",
+                                              "content": "Device A",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "dTOrf",
+                                          "name": "milestoneBubble",
+                                          "fill": "#E6A42E",
+                                          "cornerRadius": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "TkITj",
+                                              "fill": "#FFFFFF",
+                                              "content": "Post Launch",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "bBzLP",
+                                      "name": "hwUpdatesQ1Feature1",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Device A Companion B",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "j2IU3",
+                                      "name": "hwUpdatesQ1Feature2",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Device A Companion A",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "pF2WZ",
+                                      "name": "hwUpdatesQ1Feature3",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Device A Companion C",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "LZqRf",
+                                  "name": "hwUpdatesQ1Version1",
+                                  "fill": "#111827",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "4.6.0 (End Feb)",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "HCmO1",
+                                  "name": "milestone8",
+                                  "width": "fill_container",
+                                  "fill": "#CFFAFE",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#0891B2"
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "in0vV",
+                                      "name": "bubblesRow",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "G9eyN",
+                                          "name": "projectBubble",
+                                          "fill": "#0891B2",
+                                          "cornerRadius": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Jk5kq",
+                                              "fill": "#FFFFFF",
+                                              "content": "Device A",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "H2f8S",
+                                          "name": "milestoneBubble",
+                                          "fill": "#E6A42E",
+                                          "cornerRadius": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "4ilSW",
+                                              "fill": "#FFFFFF",
+                                              "content": "Post Launch",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "0OVX8",
+                                      "name": "hwUpdatesQ1Feature4",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Device A Stems",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ChmcZ",
+                              "name": "updatesViewQuarter2",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "PF8Xn",
+                                  "name": "hwUpdatesQ2Version",
+                                  "fill": "#111827",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "4.9.0",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "IX1V0",
+                                  "name": "milestone9",
+                                  "width": "fill_container",
+                                  "fill": "#bfdbfe",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#2563EB"
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "tTevo",
+                                      "name": "bubblesRow",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "ELBe6",
+                                          "name": "projectBubble",
+                                          "fill": "#2563EB",
+                                          "cornerRadius": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "5dGna",
+                                              "fill": "#FFFFFF",
+                                              "content": "Device F",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "SyBXE",
+                                          "name": "milestoneBubble",
+                                          "fill": "#E6A42E",
+                                          "cornerRadius": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "aOZRj",
+                                              "fill": "#FFFFFF",
+                                              "content": "Post Launch",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "YXqD4",
+                                      "name": "hwUpdatesQ2Feature1",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Device F Companion B",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "T1ChJ",
+                                      "name": "hwUpdatesQ2Feature2",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Device F Companion A",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "okatR",
+                                      "name": "hwUpdatesQ2Feature3",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Device F Companion C",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "81Dv4",
+                              "name": "postLaunchBQ3",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "mpFmV",
+                              "name": "updatesViewQuarter4",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": 0,
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "lNJGo",
+                                  "name": "hwUpdatesQ4Version",
+                                  "fill": "#111827",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "5.1.0",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "D0s6O",
+                                  "name": "milestone10",
+                                  "width": "fill_container",
+                                  "fill": "#fca5a5",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#DC2626"
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "ID2bt",
+                                      "name": "bubblesRow",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "WhhYi",
+                                          "name": "projectBubble",
+                                          "fill": "#DC2626",
+                                          "cornerRadius": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "mhbg8",
+                                              "fill": "#FFFFFF",
+                                              "content": "Device B",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "zdbKl",
+                                          "name": "milestoneBubble",
+                                          "fill": "#E6A42E",
+                                          "cornerRadius": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "lhbae",
+                                              "fill": "#FFFFFF",
+                                              "content": "Post Launch",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "B9eE4",
+                                      "name": "hwUpdatesQ4Feature1",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Device B Companion B",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "mETPG",
+                                      "name": "hwUpdatesQ4Feature2",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Device B Companion A",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "77FWR",
+                              "name": "updatesViewQuarter5",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "jkndb",
+                                  "name": "hwUpdatesQ1_2027Version",
+                                  "fill": "#111827",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "5.4.0",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "zqRma",
+                                  "name": "milestone11",
+                                  "width": "fill_container",
+                                  "fill": "#fca5a5",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#DC2626"
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "QDeVr",
+                                      "name": "bubblesRow",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "gAcsP",
+                                          "name": "projectBubble",
+                                          "fill": "#DC2626",
+                                          "cornerRadius": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "dultF",
+                                              "fill": "#FFFFFF",
+                                              "content": "Device B",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "dqAlt",
+                                          "name": "milestoneBubble",
+                                          "fill": "#E6A42E",
+                                          "cornerRadius": 6,
+                                          "padding": [
+                                            4,
+                                            10
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "7Gx2H",
+                                              "fill": "#FFFFFF",
+                                              "content": "Post Launch",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 11,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "rFHny",
+                                      "name": "hwUpdatesQ1_2027Feature1",
+                                      "width": "fill_container",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "UhmPf",
+                                          "name": "hwUpdatesQ1_2027Feature1Text",
+                                          "fill": "#374151",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "• Device B Network Waveforms",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "uvV4C",
+                                          "name": "hwUpdatesQ1_2027Feature1Badge",
+                                          "fill": "#10B981",
+                                          "cornerRadius": 4,
+                                          "gap": 2,
+                                          "padding": [
+                                            2,
+                                            4
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "OL93t",
+                                              "name": "hwUpdatesQ1_2027Feature1BadgeText",
+                                              "fill": "#FFFFFF",
+                                              "content": "(1Q)",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 7,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "P2em9",
+                                      "name": "hwUpdatesQ1_2027Feature2",
+                                      "width": "fill_container",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "s2pWh",
+                                          "name": "hwUpdatesQ1_2027Feature2Text",
+                                          "fill": "#374151",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "• Device B Network Stem Levels",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "hrmii",
+                                          "name": "hwUpdatesQ1_2027Feature2Badge",
+                                          "fill": "#10B981",
+                                          "cornerRadius": 4,
+                                          "gap": 2,
+                                          "padding": [
+                                            2,
+                                            4
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "3Gdfp",
+                                              "name": "hwUpdatesQ1_2027Feature2BadgeText",
+                                              "fill": "#FFFFFF",
+                                              "content": "(1Q)",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 7,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Nukxv",
+                              "name": "hwUpdatesQ6",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "tvViW",
+                              "name": "hwUpdatesQ7",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "hXeLr",
+                              "name": "hwUpdatesQ8",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": 0,
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "HM996",
+                      "name": "softwareFeaturesViewRow",
+                      "width": 1610,
+                      "height": 249,
+                      "stroke": {
+                        "align": "inside",
+                        "thickness": {
+                          "bottom": 1
+                        },
+                        "fill": "#E5E7EB"
+                      },
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "nNzBH",
+                          "name": "softwareFeaturesLabel",
+                          "width": 200,
+                          "height": "fill_container",
+                          "fill": "#F9FAFB",
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": {
+                              "right": 1
+                            },
+                            "fill": "#E5E7EB"
+                          },
+                          "layout": "vertical",
+                          "gap": 4,
+                          "padding": [
+                            12,
+                            16
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "hPPgq",
+                              "name": "softwareFeaturesText",
+                              "fill": "#111827",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "By Software Features",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "GwkCd",
+                          "name": "softwareFeaturesViewColumnA",
+                          "enabled": false,
+                          "width": "fill_container",
+                          "stroke": {
+                            "align": "inside",
+                            "thickness": {
+                              "right": 2
+                            },
+                            "fill": "#6366F1"
+                          },
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "yJd5F",
+                              "name": "softwareFeaturesAQ1",
+                              "width": "fill_container",
+                              "height": 60,
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "B5xOJ",
+                              "name": "softwareFeaturesAQ2",
+                              "width": "fill_container",
+                              "height": 60,
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ZbPpr",
+                              "name": "softwareFeaturesAQ3",
+                              "width": "fill_container",
+                              "height": 60,
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "WV8rd",
+                              "name": "softwareFeaturesAQ4",
+                              "width": "fill_container",
+                              "height": 60,
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": 0,
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "54Q4B",
+                          "name": "softwareFeaturesViewColumnB",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "CEPWM",
+                              "name": "softwareFeaturesViewQuarter1",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "gkKO5",
+                                  "name": "swQ1Version2",
+                                  "fill": "#111827",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "4.7.0 Desktop",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Se4Jz",
+                                  "name": "milestone12",
+                                  "width": "fill_container",
+                                  "fill": "#FEF3C7",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#D97706"
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "HrLvk",
+                                      "name": "swQ1Feature1",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Partner A x",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "KXsFL",
+                                      "name": "swQ1Feature2",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Partner B",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "OeZKJ",
+                                      "name": "swQ1Feature3",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Migration",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "DOfK0",
+                                      "name": "swQ1Feature4",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Track Star Rating",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "pWBpM",
+                                      "name": "swQ1Feature5",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Many UX Improvements",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "FV4R2",
+                                  "name": "swQ1Version1",
+                                  "fill": "#111827",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "5.0.0 All hardware",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "zYhws",
+                                  "name": "milestone13",
+                                  "width": "fill_container",
+                                  "fill": "#FEF3C7",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#D97706"
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "icOgS",
+                                      "name": "swQ1Feature6",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Remove Album Art from Database",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "LwrSk",
+                                      "name": "swQ1Feature7",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Re-import Legacy App Playlists",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "2oP5V",
+                              "name": "softwareFeaturesBQ2",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Tlp8M",
+                              "name": "softwareFeaturesViewQuarter3",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "4uJW8",
+                                  "name": "swQ3Version",
+                                  "fill": "#111827",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "5.1.0",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "ZMwfe",
+                                  "name": "milestone14",
+                                  "width": "fill_container",
+                                  "fill": "#FEF3C7",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#D97706"
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Fqucw",
+                                      "name": "swQ3Feature",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Unified Library",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "jw0Wu",
+                              "name": "softwareFeaturesBQ4",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": 0,
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "XpvO2",
+                              "name": "softwareFeaturesViewQuarter5",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "G53mY",
+                                  "name": "swQ1_2027Version",
+                                  "fill": "#111827",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "5.3.0",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "elKou",
+                                  "name": "milestone15",
+                                  "width": "fill_container",
+                                  "fill": "#FEF3C7",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#D97706"
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Ttduh",
+                                      "name": "swQ1_2027Feature1",
+                                      "width": "fill_container",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "r8ebm",
+                                          "name": "swQ1_2027Feature1Text",
+                                          "fill": "#374151",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "• Subscriptions",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "siZeK",
+                                          "name": "swQ1_2027Feature1Badge",
+                                          "fill": "#10B981",
+                                          "cornerRadius": 4,
+                                          "gap": 2,
+                                          "padding": [
+                                            2,
+                                            4
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "TfjOa",
+                                              "name": "swQ1_2027Feature1BadgeText",
+                                              "fill": "#FFFFFF",
+                                              "content": "(2Q)",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 7,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "1HSnE",
+                                      "name": "swQ1_2027Feature2",
+                                      "width": "fill_container",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "rMXod",
+                                          "name": "swQ1_2027Feature2Text",
+                                          "fill": "#374151",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "• Autogain",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "X9Cw7",
+                                          "name": "swQ1_2027Feature2Badge",
+                                          "fill": "#10B981",
+                                          "cornerRadius": 4,
+                                          "gap": 2,
+                                          "padding": [
+                                            2,
+                                            4
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "gaOyD",
+                                              "name": "swQ1_2027Feature2BadgeText",
+                                              "fill": "#FFFFFF",
+                                              "content": "(2Q)",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 7,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "GGIWj",
+                                      "name": "swQ1_2027Feature3",
+                                      "width": "fill_container",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "t6FMx",
+                                          "name": "swQ1_2027Feature3Text",
+                                          "fill": "#374151",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "• Analog filter",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "NZj5I",
+                                          "name": "swQ1_2027Feature3Badge",
+                                          "fill": "#10B981",
+                                          "cornerRadius": 4,
+                                          "gap": 2,
+                                          "padding": [
+                                            2,
+                                            4
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "c2gu4",
+                                              "name": "swQ1_2027Feature3BadgeText",
+                                              "fill": "#FFFFFF",
+                                              "content": "(2Q)",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 7,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "pl5h5",
+                              "name": "softwareFeaturesViewQuarter6",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "kE0h8",
+                                  "name": "swQ2_2027Version",
+                                  "fill": "#111827",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "5.4.0",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "UHJiu",
+                                  "name": "milestone16",
+                                  "width": "fill_container",
+                                  "fill": "#FEF3C7",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#D97706"
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "OLDAb",
+                                      "name": "swQ2_2027Feature",
+                                      "width": "fill_container",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "0y1nN",
+                                          "name": "swQ2_2027FeatureText",
+                                          "fill": "#374151",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "• Offline Streaming",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "jgKDs",
+                                          "name": "swQ2_2027FeatureBadge",
+                                          "fill": "#10B981",
+                                          "cornerRadius": 4,
+                                          "gap": 2,
+                                          "padding": [
+                                            2,
+                                            4
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Qmjm7",
+                                              "name": "swQ2_2027FeatureBadgeText",
+                                              "fill": "#FFFFFF",
+                                              "content": "(1Q)",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 7,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "61zAp",
+                              "name": "softwareFeaturesViewQuarter7",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#F9FAFB",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": {
+                                  "right": 1
+                                },
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "bVJ2F",
+                                  "name": "swQ3_2027Version",
+                                  "fill": "#111827",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "5.5.0",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "HTeL6",
+                                  "name": "milestone17",
+                                  "width": "fill_container",
+                                  "fill": "#FEF3C7",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#D97706"
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "xYrFc",
+                                      "name": "swQ3_2027Feature1",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Partner C Streaming",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "kqNpY",
+                                      "name": "swQ3_2027ReducedScope",
+                                      "fill": "#EF4444",
+                                      "cornerRadius": 4,
+                                      "padding": [
+                                        4,
+                                        8
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "BQqaP",
+                                          "name": "swQ3_2027ReducedScopeText",
+                                          "fill": "#FFFFFF",
+                                          "content": "Device E Reduced Scope",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "VqEHe",
+                                      "name": "swQ3_2027Feature2",
+                                      "width": "fill_container",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "9DBBX",
+                                          "name": "swQ3_2027Feature2Text",
+                                          "fill": "#374151",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "• Streaming - Track Recommendation",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "SbUXb",
+                                          "name": "swQ3_2027Feature2Badge",
+                                          "fill": "#EF4444",
+                                          "cornerRadius": 4,
+                                          "gap": 2,
+                                          "padding": [
+                                            2,
+                                            4
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Pwnbc",
+                                              "name": "swQ3_2027Feature2BadgeText",
+                                              "fill": "#FFFFFF",
+                                              "content": "(2Q)",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 7,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "92JsH",
+                                      "name": "swQ3_2027Feature3",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Tooltips at startup",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "2CaRC",
+                                      "name": "swQ3_2027Feature4",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Demo/In-store Mode",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "wViKC",
+                              "name": "softwareFeaturesViewQuarter8",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "fill": "#FFFFFF",
+                              "stroke": {
+                                "align": "inside",
+                                "thickness": 0,
+                                "fill": "#E5E7EB"
+                              },
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "JIrPr",
+                                  "name": "swQ4_2027Version",
+                                  "fill": "#111827",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "5.6.0",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 11,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "R0Y7v",
+                                  "name": "milestone18",
+                                  "width": "fill_container",
+                                  "fill": "#FEF3C7",
+                                  "cornerRadius": 6,
+                                  "stroke": {
+                                    "align": "inside",
+                                    "thickness": 2,
+                                    "fill": "#D97706"
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "ob2oA",
+                                      "name": "swQ4_2027Feature1",
+                                      "width": "fill_container",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "rSkaE",
+                                          "name": "swQ4_2027Feature1Text",
+                                          "fill": "#374151",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "• User Guidance - Find a Track",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "UtV8n",
+                                          "name": "swQ4_2027Feature1Badge",
+                                          "fill": "#EF4444",
+                                          "cornerRadius": 4,
+                                          "gap": 2,
+                                          "padding": [
+                                            2,
+                                            4
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "4CFqy",
+                                              "name": "swQ4_2027Feature1BadgeText",
+                                              "fill": "#FFFFFF",
+                                              "content": "(3Q)",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 7,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "lHb4P",
+                                      "name": "swQ4_2027Feature2",
+                                      "width": "fill_container",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "zpsiu",
+                                          "name": "swQ4_2027Feature2Text",
+                                          "fill": "#374151",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "• User Guidance - Mix two tracks",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "ddYjj",
+                                          "name": "swQ4_2027Feature2Badge",
+                                          "fill": "#EF4444",
+                                          "cornerRadius": 4,
+                                          "gap": 2,
+                                          "padding": [
+                                            2,
+                                            4
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "3lsmB",
+                                              "name": "swQ4_2027Feature2BadgeText",
+                                              "fill": "#FFFFFF",
+                                              "content": "(3Q)",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 7,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "0NcFV",
+                                      "name": "swQ4_2027Feature3",
+                                      "fill": "#374151",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "• Auto BPM Detection",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 9,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "6vTEj",
+                                      "name": "swQ4_2027ReducedScope",
+                                      "fill": "#EF4444",
+                                      "cornerRadius": 4,
+                                      "padding": [
+                                        4,
+                                        8
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "2Ghrl",
+                                          "name": "swQ4_2027ReducedScopeText",
+                                          "fill": "#FFFFFF",
+                                          "content": "Device D Reduced Scope",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "HUkOT",
+                                      "name": "swQ4_2027Feature4",
+                                      "width": "fill_container",
+                                      "gap": 4,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "4gPub",
+                                          "name": "swQ4_2027Feature4Text",
+                                          "fill": "#374151",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "• Gestures",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 9,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "jO7x7",
+                                          "name": "swQ4_2027Feature4Badge",
+                                          "fill": "#EF4444",
+                                          "cornerRadius": 4,
+                                          "gap": 2,
+                                          "padding": [
+                                            2,
+                                            4
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Y951c",
+                                              "name": "swQ4_2027Feature4BadgeText",
+                                              "fill": "#FFFFFF",
+                                              "content": "(5Q)",
+                                              "fontFamily": "Inter",
+                                              "fontSize": 7,
+                                              "fontWeight": "600"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

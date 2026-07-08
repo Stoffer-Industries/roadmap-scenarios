@@ -1,0 +1,37 @@
+# Local development values - used with Tilt
+# Usage: helm template . -f values-local.yaml
+
+namespace: roadmap-scenarios
+
+frontend:
+  image:
+    repository: roadmap-frontend
+    tag: latest
+    pullPolicy: Never  # Use locally built images
+  resources: {}  # No resource limits for local dev
+
+backend:
+  image:
+    repository: roadmap-backend
+    tag: latest
+    pullPolicy: Never
+  resources: {}
+
+postgres:
+  enabled: true
+  auth:
+    useSecret: false
+  storage:
+    size: 1Gi  # Smaller for local dev
+  resources: {}
+
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: roadmap.local
+  # Uncomment to test HTTP Basic Auth locally
+  # auth:
+  #   enabled: true
+  #   username: roadmap
+  #   password: test

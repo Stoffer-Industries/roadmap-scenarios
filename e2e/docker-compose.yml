@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: roadmap_scenarios
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ..
+      dockerfile: Dockerfile.backend
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/roadmap_scenarios?schema=public
+    depends_on:
+      - postgres
+
+  migrate:
+    build:
+      context: ..
+      dockerfile: Dockerfile.backend
+      target: builder
+    profiles: ["setup"]
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/roadmap_scenarios?schema=public
+    depends_on:
+      - postgres
+    # Same as dev db-reset without seed (seed service runs next). Baselines _prisma_migrations.
+    command: ["sh", "-lc", "cd /app/backend && env SKIP_SEED=1 sh scripts/db-reset.sh"]
+
+  seed:
+    build:
+      context: ..
+      dockerfile: Dockerfile.backend
+      target: builder
+    profiles: ["setup"]
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/roadmap_scenarios?schema=public
+    depends_on:
+      - postgres
+    command: ["npm", "run", "db:seed", "--workspace=backend"]
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: Dockerfile.frontend
+      args:
+        NGINX_CONF: nginx.compose.conf
+    depends_on:
+      - backend

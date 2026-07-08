@@ -1,0 +1,174 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id                       String                    @id @default(uuid())
+  name                     String
+  color                    String                    @default("#3b82f6")
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @updatedAt
+  features                 Feature[]
+  milestoneDueDates        ProjectMilestoneDueDate[]
+}
+
+model Milestone {
+  id                 String                    @id @default(uuid())
+  name               String
+  color              String                    @default("#6366f1")
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+  features           Feature[]
+  projectDueDates    ProjectMilestoneDueDate[]
+}
+
+/// Calendar due marker: one optional due date per project + milestone pair (not scenario-specific).
+model ProjectMilestoneDueDate {
+  id          String    @id @default(uuid())
+  projectId   String
+  milestoneId String
+  dueDate     DateTime  @db.Date
+  jiraUrl     String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  milestone   Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, milestoneId])
+  @@index([milestoneId])
+}
+
+model Squad {
+  id           String             @id @default(uuid())
+  name         String
+  displayOrder Int                @default(0)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  placements   FeaturePlacement[]
+}
+
+model Feature {
+  id          String             @id @default(uuid())
+  title       String
+  description String?
+  projectId   String?
+  milestoneId String?
+  costSprints Int                @default(1)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  project     Project?           @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  milestone   Milestone?         @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  placements  FeaturePlacement[]
+  scenarioMilestoneOverrides ScenarioFeatureMilestoneOverride[]
+}
+
+model Scenario {
+  id                          String               @id @default(uuid())
+  name                        String
+  parentScenarioId            String?
+  isDefault                   Boolean              @default(false)
+  maintenanceSprintsPerQuarter Int                 @default(0)
+  projectPriorities           String               @default("[]")
+  createdAt                   DateTime             @default(now())
+  updatedAt                   DateTime             @updatedAt
+  parentScenario              Scenario?            @relation("ScenarioBranch", fields: [parentScenarioId], references: [id], onDelete: SetNull)
+  childScenarios              Scenario[]           @relation("ScenarioBranch")
+  placements                  FeaturePlacement[]
+  featureMilestoneOverrides   ScenarioFeatureMilestoneOverride[]
+  scenarioReleases            ScenarioRelease[]
+  promotionsAsNewDefault      ScenarioPromotion[]  @relation("PromotedAsDefault")
+  promotionsAsPriorDefault    ScenarioPromotion[]  @relation("WasPriorDefault")
+}
+
+model ScenarioPromotion {
+  id                     String   @id @default(uuid())
+  newDefaultScenarioId   String
+  priorDefaultScenarioId String
+  comments               String   @default("")
+  /// JSON array of promotion change records (added/removed/quarter/milestone) — same semantics as approve-dialog "Changes"
+  changesJson            String   @default("[]")
+  createdAt              DateTime @default(now())
+  newDefaultScenario     Scenario @relation("PromotedAsDefault", fields: [newDefaultScenarioId], references: [id], onDelete: Restrict)
+  priorDefaultScenario   Scenario @relation("WasPriorDefault", fields: [priorDefaultScenarioId], references: [id], onDelete: Restrict)
+}
+
+model FeaturePlacement {
+  id                   String   @id @default(uuid())
+  scenarioId           String
+  featureId            String
+  squadId              String
+  startSprint          Int      @default(0)
+  displayOrder         Int      @default(0)
+  /// When set, overrides Feature.costSprints for this scenario only (roadmap width).
+  costSprintsOverride  Int?
+  /// When set, overrides Feature.milestoneId for this scenario only. Null = inherit. "__no_milestone__" = no milestone in this scenario.
+  milestoneIdOverride  String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  scenario             Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  feature              Feature  @relation(fields: [featureId], references: [id], onDelete: Cascade)
+  squad                Squad    @relation(fields: [squadId], references: [id], onDelete: Cascade)
+
+  @@unique([scenarioId, featureId])
+  @@index([scenarioId])
+  @@index([featureId])
+  @@index([squadId])
+}
+
+model ScenarioFeatureMilestoneOverride {
+  id                  String   @id @default(uuid())
+  scenarioId          String
+  featureId           String
+  /// Overrides Feature.milestoneId for this scenario when present. "__no_milestone__" = explicit none.
+  milestoneIdOverride String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  scenario            Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  feature             Feature  @relation(fields: [featureId], references: [id], onDelete: Cascade)
+
+  @@unique([scenarioId, featureId])
+  @@index([scenarioId])
+  @@index([featureId])
+}
+
+/// Per-scenario release train window on the roadmap (overrides Release start/end when present).
+model ScenarioRelease {
+  id          String   @id @default(uuid())
+  scenarioId  String
+  releaseId   String
+  startSprint Int
+  endSprint   Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  scenario    Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  release     Release  @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+
+  @@unique([scenarioId, releaseId])
+  @@index([scenarioId])
+}
+
+model Release {
+  id               String            @id @default(uuid())
+  name             String
+  startSprint      Int               @default(0)
+  endSprint        Int               @default(4)
+  color            String            @default("#10b981")
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  scenarioReleases ScenarioRelease[]
+}
+
+model OverviewRow {
+  id           String   @id @default(uuid())
+  title        String
+  milestoneIds String   @default("[]")
+  displayOrder Int      @default(0)
+  color        String   @default("#6366f1")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+
+# Build outputs (we build in Docker)
+dist/
+build/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.idea/
+.vscode/
+.cursor/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local database
+backend/prisma/dev.db
+backend/prisma/dev.db-journal
+
+# Docker files (don't copy into image)
+Dockerfile*
+.dockerignore
+
+# Documentation
+README.md
+Specification.md
+*.md
+
+# Misc
+*.tsbuildinfo

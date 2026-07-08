@@ -1,0 +1,33 @@
+{
+  "name": "roadmap-scenarios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A roadmapping tool with scenario management",
+  "scripts": {
+    "dev": "npm run build --workspace=@roadmap/shared && concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "dev:backend": "npm run dev --workspace=backend",
+    "build": "npm run build --workspace=@roadmap/shared && npm run build --workspace=frontend && npm run build --workspace=backend",
+    "db:migrate": "npm run db:migrate --workspace=backend",
+    "db:reset": "npm run db:reset --workspace=backend",
+    "db:seed": "npm run db:seed --workspace=backend",
+    "test:e2e": "sh scripts/start-test-env.sh && PLAYWRIGHT_BASE_URL=http://localhost:8010 playwright test",
+    "test:e2e:ui": "sh scripts/start-test-env.sh && PLAYWRIGHT_BASE_URL=http://localhost:8010 playwright test --ui",
+    "prepare": "node -e \"const fs=require('fs'); const {execSync}=require('child_process'); const bin='node_modules/.bin/husky'; if(fs.existsSync(bin)) execSync('husky',{stdio:'inherit'});\"",
+    "commitmsg:check": "commitlint --edit"
+  },
+  "workspaces": [
+    "packages/shared",
+    "frontend",
+    "backend"
+  ],
+  "devDependencies": {
+    "@commitlint/cli": "^20.5.0",
+    "@commitlint/config-conventional": "^20.5.0",
+    "@playwright/test": "^1.58.2",
+    "concurrently": "^8.2.2",
+    "date-fns": "^3.3.1",
+    "husky": "^9.1.7",
+    "tsx": "^4.21.0"
+  }
+}

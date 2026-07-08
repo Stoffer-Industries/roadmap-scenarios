@@ -1,0 +1,56 @@
+{{- if .Values.ingress.enabled -}}
+{{- $fullName := include "roadmap-scenarios.fullname" . -}}
+{{- $frontendServiceName := printf "%s-frontend" $fullName -}}
+{{- $backendServiceName := printf "%s-backend" $fullName -}}
+{{- $frontendPort := .Values.frontend.service.port -}}
+{{- $backendPort := .Values.backend.service.port -}}
+{{- $authSecretName := .Values.ingress.auth.existingSecret | default (printf "%s-ingress-auth" $fullName) -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $fullName }}
+  {{- if .Values.namespace }}
+  namespace: {{ .Values.namespace }}
+  {{- end }}
+  labels:
+    {{- include "roadmap-scenarios.labels" . | nindent 4 }}
+  {{- if or .Values.ingress.auth.enabled .Values.ingress.annotations }}
+  annotations:
+    {{- if .Values.ingress.auth.enabled }}
+    nginx.ingress.kubernetes.io/auth-type: basic
+    nginx.ingress.kubernetes.io/auth-secret: {{ $authSecretName }}
+    nginx.ingress.kubernetes.io/auth-realm: "Roadmap Scenarios - Authentication Required"
+    {{- end }}
+    {{- range $key, $value := .Values.ingress.annotations }}
+    {{ $key }}: {{ tpl $value $ | quote }}
+    {{- end }}
+  {{- end }}
+spec:
+  {{- if .Values.ingress.className }}
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- end }}
+  {{- with .Values.ingress.tls }}
+  tls:
+    {{- tpl (toYaml .) $ | nindent 4 }}
+  {{- end }}
+  rules:
+    {{- range .Values.ingress.hosts }}
+    - host: {{ tpl .host $ | quote }}
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $backendServiceName }}
+                port:
+                  number: {{ $backendPort }}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $frontendServiceName }}
+                port:
+                  number: {{ $frontendPort }}
+    {{- end }}
+{{- end }}

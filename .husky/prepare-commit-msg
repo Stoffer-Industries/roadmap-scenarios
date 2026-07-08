@@ -1,0 +1,133 @@
+#!/usr/bin/env sh
+
+msg_file="$1"
+commit_source="$2"
+
+# Do not rewrite merge/squash messages.
+case "$commit_source" in
+  merge|squash)
+    exit 0
+    ;;
+esac
+
+[ -f "$msg_file" ] || exit 0
+
+content=$(sed '/^#/d' "$msg_file")
+normalized=$(printf "%s\n" "$content" | sed '/^[[:space:]]*$/d')
+[ -n "$normalized" ] || exit 0
+
+first_line=$(printf "%s\n" "$normalized" | sed -n '1p')
+body_lines=$(printf "%s\n" "$normalized" | sed '1d')
+
+allowed_types="feat|fix|refactor|perf|test|docs|chore|ci|build|revert"
+max_header_len=72
+
+# If already compliant enough, keep as-is.
+if printf "%s\n" "$first_line" | grep -Eq "^(${allowed_types})(\\(.+\\))?!?: .+" \
+  && [ "${#first_line}" -le "$max_header_len" ]; then
+  exit 0
+fi
+
+all_text_lower=$(printf "%s\n" "$normalized" | tr '[:upper:]' '[:lower:]')
+type="chore"
+if printf "%s\n" "$all_text_lower" | grep -Eq "bug|fix|error|regress|broken|issue"; then
+  type="fix"
+elif printf "%s\n" "$all_text_lower" | grep -Eq "feature|add|new|implement"; then
+  type="feat"
+elif printf "%s\n" "$all_text_lower" | grep -Eq "refactor|cleanup|restructure"; then
+  type="refactor"
+elif printf "%s\n" "$all_text_lower" | grep -Eq "perf|performance|optimi"; then
+  type="perf"
+elif printf "%s\n" "$all_text_lower" | grep -Eq "test|spec"; then
+  type="test"
+elif printf "%s\n" "$all_text_lower" | grep -Eq "doc|readme"; then
+  type="docs"
+elif printf "%s\n" "$all_text_lower" | grep -Eq "ci|pipeline|workflow"; then
+  type="ci"
+elif printf "%s\n" "$all_text_lower" | grep -Eq "build|bundle|webpack|vite"; then
+  type="build"
+fi
+
+strip_leading_terms() {
+  text="$1"
+  terms_regex="$2"
+  prev=""
+  while [ "$text" != "$prev" ]; do
+    prev="$text"
+    text=$(printf "%s\n" "$text" | sed -E "s/^(${terms_regex})[[:space:]:-]+//I")
+  done
+  printf "%s" "$text"
+}
+
+# Try to recover subject from first line.
+subject=$(printf "%s\n" "$first_line" | sed -E \
+  -e 's/^[[:space:]-]*//' \
+  -e 's/^(summary|title|commit message|message)[: -]*//I' \
+  -e "s/^(${allowed_types})(\\(.+\\))?!?:[[:space:]]*//I")
+
+# Avoid repeating the commit type semantics in the subject line.
+# Example: "feat: add support ..." -> "feat: support ..."
+case "$type" in
+  feat)
+    subject=$(strip_leading_terms "$subject" 'add|adds|added|adding|new|implement|implements|implemented|implementing|feature|features|enhance|enhances|enhanced|enhancing')
+    ;;
+  fix)
+    subject=$(strip_leading_terms "$subject" 'fix|fixes|fixed|fixing|bug|bugs|resolve|resolves|resolved|resolving|correct|corrects|corrected|correcting|repair|repairs|repaired|repairing')
+    ;;
+  refactor)
+    subject=$(strip_leading_terms "$subject" 'refactor|refactors|refactored|refactoring|cleanup|cleanups|cleaned up|restructure|restructures|restructured|restructuring')
+    ;;
+  perf)
+    subject=$(strip_leading_terms "$subject" 'perf|performance|optimize|optimizes|optimized|optimizing|speed up|speeds up|sped up')
+    ;;
+  test)
+    subject=$(strip_leading_terms "$subject" 'test|tests|testing|spec|specs')
+    ;;
+  docs)
+    subject=$(strip_leading_terms "$subject" 'doc|docs|documentation|readme|document|documents|documented|documenting')
+    ;;
+  chore)
+    subject=$(strip_leading_terms "$subject" 'chore|maintenance|housekeeping|update|updates|updated|updating')
+    ;;
+  ci)
+    subject=$(strip_leading_terms "$subject" 'ci|pipeline|pipelines|workflow|workflows|automation')
+    ;;
+  build)
+    subject=$(strip_leading_terms "$subject" 'build|bundle|bundles|bundled|bundling|compile|compiles|compiled|compiling')
+    ;;
+  revert)
+    subject=$(strip_leading_terms "$subject" 'revert|reverts|reverted|reverting')
+    ;;
+esac
+
+# Final cleanup after normalization
+subject=$(printf "%s\n" "$subject" | sed -E 's/^[[:space:]:-]+//; s/[[:space:]]+$//')
+subject=$(printf "%s\n" "$subject" | sed -E 's/[[:space:]]+/ /g')
+prefix="$type: "
+max_subject_len=$((max_header_len - ${#prefix}))
+[ "$max_subject_len" -lt 1 ] && max_subject_len=1
+subject=$(printf "%s" "$subject" | cut -c1-"$max_subject_len")
+subject=$(printf "%s\n" "$subject" | sed -E 's/[[:space:]]+$//')
+[ -n "$subject" ] || subject="update project files"
+
+bullet_candidates=$(printf "%s\n" "$body_lines" | sed -E \
+  -e 's/^[[:space:]]*[-*][[:space:]]+//' \
+  -e 's/^[[:space:]]*[0-9]+[.)][[:space:]]+//' \
+  -e 's/^[[:space:]]+//' \
+  -e 's/[[:space:]]+$//' \
+  -e '/^[[:space:]]*$/d')
+
+bullet_1=$(printf "%s\n" "$bullet_candidates" | sed -n '1p')
+bullet_2=$(printf "%s\n" "$bullet_candidates" | sed -n '2p')
+
+if [ -z "$bullet_1" ]; then
+  bullet_1="align commit message with repository conventions"
+fi
+
+{
+  printf "%s: %s\n\n" "$type" "$subject"
+  printf -- "- %s\n" "$bullet_1"
+  if [ -n "$bullet_2" ]; then
+    printf -- "- %s\n" "$bullet_2"
+  fi
+} > "$msg_file"

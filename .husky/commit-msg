@@ -1,0 +1,18 @@
+#!/usr/bin/env sh
+
+set -e
+
+# Safety net: some commit UIs can skip prepare-commit-msg.
+# Normalize here as well so tagged format is still enforced.
+.husky/prepare-commit-msg "$1" commitmsg
+
+npx commitlint --edit "$1"
+
+# If a body is provided, require concise bullet lines.
+body_without_comments=$(sed '1,/^$/d' "$1" | sed '/^#/d')
+if [ -n "$body_without_comments" ]; then
+  if ! printf "%s\n" "$body_without_comments" | awk 'NF && $0 !~ /^- / { exit 1 }'; then
+    echo "Commit body lines must use bullet format: '- your bullet'" >&2
+    exit 1
+  fi
+fi
