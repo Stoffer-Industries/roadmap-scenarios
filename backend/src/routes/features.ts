@@ -58,7 +58,7 @@ router.get('/:id', async (req: Request, res: Response) => {
 // Create feature
 router.post('/', async (req: Request, res: Response) => {
   const prisma: PrismaClient = req.app.locals.prisma
-  const { title, description, projectId, milestoneId, costSprints, scenarioId } = req.body
+  const { title, description, projectId, milestoneId, costSprints, allowStabilizationDelivery, scenarioId } = req.body
 
   if (!title) {
     return res.status(400).json({ message: 'Title is required' })
@@ -90,6 +90,7 @@ router.post('/', async (req: Request, res: Response) => {
           // New features always start with an empty baseline milestone.
           milestoneId: null,
           costSprints: costSprints || 1,
+          allowStabilizationDelivery: allowStabilizationDelivery === true,
         },
         include: {
           project: true,
@@ -120,7 +121,7 @@ router.post('/', async (req: Request, res: Response) => {
 router.patch('/:id', async (req: Request, res: Response) => {
   const prisma: PrismaClient = req.app.locals.prisma
   const { id } = req.params
-  const { title, description, projectId, milestoneId, costSprints, scenarioId } = req.body
+  const { title, description, projectId, milestoneId, costSprints, allowStabilizationDelivery, scenarioId } = req.body
 
   try {
     let scenarioMeta: { id: string; isDefault: boolean } | null = null
@@ -224,6 +225,9 @@ router.patch('/:id', async (req: Request, res: Response) => {
             ...(title !== undefined && { title }),
             ...(description !== undefined && { description }),
             ...(projectId !== undefined && { projectId: projectId || null }),
+            ...(allowStabilizationDelivery !== undefined && {
+              allowStabilizationDelivery: allowStabilizationDelivery === true,
+            }),
           },
         })
 
@@ -265,6 +269,9 @@ router.patch('/:id', async (req: Request, res: Response) => {
             ...(description !== undefined && { description }),
             ...(projectId !== undefined && { projectId: projectId || null }),
             ...(costSprints !== undefined && { costSprints }),
+            ...(allowStabilizationDelivery !== undefined && {
+              allowStabilizationDelivery: allowStabilizationDelivery === true,
+            }),
           },
         })
 
@@ -306,6 +313,9 @@ router.patch('/:id', async (req: Request, res: Response) => {
         ...(projectId !== undefined && { projectId: projectId || null }),
         ...(milestoneId !== undefined && { milestoneId: milestoneId || null }),
         ...(costSprints !== undefined && { costSprints }),
+        ...(allowStabilizationDelivery !== undefined && {
+          allowStabilizationDelivery: allowStabilizationDelivery === true,
+        }),
       },
       include: {
         project: true,

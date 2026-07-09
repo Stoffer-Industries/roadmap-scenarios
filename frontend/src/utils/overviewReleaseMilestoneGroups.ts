@@ -1,4 +1,5 @@
 import type { Feature, FeaturePlacement, Milestone, Project, Release } from '../types'
+import { featureCompletionCutoffSprint, maxGroupCompletionEndSprint as sharedMaxGroupCompletionEndSprint } from '@roadmap/shared'
 import { PLACEMENT_NO_MILESTONE_SENTINEL } from '../constants/placementMilestone'
 import { effectiveFeatureCostSprints, effectiveFeatureMilestoneId } from './placementCost'
 
@@ -20,14 +21,7 @@ export function maxGroupCompletionEndSprint(
   groupFeatures: Feature[],
   placementMap: Map<string, FeaturePlacement>
 ): number | null {
-  if (groupFeatures.length === 0) return null
-  let maxEnd = 0
-  for (const f of groupFeatures) {
-    const p = placementMap.get(f.id)
-    if (!p) return null
-    maxEnd = Math.max(maxEnd, p.startSprint + effectiveFeatureCostSprints(f, p))
-  }
-  return maxEnd
+  return sharedMaxGroupCompletionEndSprint(groupFeatures, placementMap)
 }
 
 /**
@@ -90,7 +84,7 @@ export function computeMilestoneGroupsForRelease(
 
         const featureEndSprint =
           placement.startSprint + effectiveFeatureCostSprints(feature, placement)
-        if (featureEndSprint > release.startSprint) continue
+        if (featureEndSprint > featureCompletionCutoffSprint(feature, release)) continue
 
         const previousRelease = sortedReleases
           .filter(r => r.startSprint < release.startSprint)
@@ -130,7 +124,7 @@ export function computeMilestoneGroupsForRelease(
         }
         const featureEndSprint =
           placement.startSprint + effectiveFeatureCostSprints(feature, placement)
-        if (featureEndSprint > release.startSprint) {
+        if (featureEndSprint > featureCompletionCutoffSprint(feature, release)) {
           allCompleted = false
           break
         }

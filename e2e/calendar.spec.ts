@@ -434,16 +434,10 @@ test.describe('Calendar timeline (headers, now cursor, default scroll)', () => {
 
     const baselineRedFeatureTitles = await page.evaluate(() => {
       const cards = Array.from(document.querySelectorAll('[data-testid="feature-card"]')) as HTMLElement[]
-      const redCards = cards.filter((c) => (c.className || '').includes('ring-red-600'))
-      const parseFeatureTitleFromCard = (card: HTMLElement) => {
-        const titleAttr = card.getAttribute('title') || ''
-        // FeatureBlock title starts with the feature title, followed by optional project and milestone details.
-        return (
-          titleAttr.split(' (')[0].split(' — ')[0].split(' - ')[0].trim() ||
-          null
-        )
-      }
-      return [...new Set(redCards.map(parseFeatureTitleFromCard).filter(Boolean))]
+      const redCards = cards.filter(
+        (c) => c.querySelector('[data-signal-severity="critical"]') != null,
+      )
+      return [...new Set(redCards.map((c) => c.getAttribute('data-feature-title')).filter(Boolean))]
     })
 
     expect(
@@ -456,12 +450,10 @@ test.describe('Calendar timeline (headers, now cursor, default scroll)', () => {
 
     const aggressiveRedFeatureTitles = await page.evaluate(() => {
       const cards = Array.from(document.querySelectorAll('[data-testid="feature-card"]')) as HTMLElement[]
-      const redCards = cards.filter((c) => (c.className || '').includes('ring-red-600'))
-      const parseFeatureTitleFromCard = (card: HTMLElement) => {
-        const titleAttr = card.getAttribute('title') || ''
-        return titleAttr.split(' (')[0].split(' — ')[0].split(' - ')[0].trim() || null
-      }
-      return [...new Set(redCards.map(parseFeatureTitleFromCard).filter(Boolean))]
+      const redCards = cards.filter(
+        (c) => c.querySelector('[data-signal-severity="critical"]') != null,
+      )
+      return [...new Set(redCards.map((c) => c.getAttribute('data-feature-title')).filter(Boolean))]
     })
 
     const baselineSet = new Set(baselineRedFeatureTitles)
@@ -474,5 +466,33 @@ test.describe('Calendar timeline (headers, now cursor, default scroll)', () => {
         aggressiveSet,
       ).join(', ') || '(none)'}`,
     ).toBeGreaterThan(0)
+  })
+
+  test('stabilization delivery shows yellow signal chrome on seeded feature only', async ({ page }) => {
+    await page.goto('/calendar')
+    await waitForCalendarTimeline(page)
+    await expect(page.getByTestId('scenario-selector')).toContainText('Baseline', { timeout: 10000 })
+
+    const yellowTitles = await page.evaluate(() => {
+      const cards = Array.from(document.querySelectorAll('[data-testid="feature-card"]')) as HTMLElement[]
+      return cards
+        .filter((c) => c.querySelector('[data-signal-severity="warning"]') != null)
+        .map((c) => c.getAttribute('data-feature-title'))
+        .filter(Boolean)
+    })
+
+    expect(yellowTitles, 'Expected In-app Notifications with stabilization delivery highlight').toContain(
+      'In-app Notifications',
+    )
+    expect(yellowTitles, 'Stabilization control should not show stabilization highlight').not.toContain(
+      'Stabilization control',
+    )
+  })
+
+  test('maintenance capacity warning on Capacity Tight scenario', async ({ page }) => {
+    await page.goto('/calendar')
+    await waitForCalendarTimeline(page)
+    await selectScenarioByExactName(page, 'Capacity Tight')
+    await expect(page.getByTestId('roadmap-signal-maintenance_capacity_shortfall')).toBeVisible()
   })
 })

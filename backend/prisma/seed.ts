@@ -34,6 +34,21 @@ const SEED_OVERVIEW_ROWS = [
   { title: 'Other', milestoneNames: ['Post-Launch', PLACEMENT_NO_MILESTONE_SENTINEL], color: '#6b7280' },
 ] as const
 
+/** Documented roadmap signal fixtures for e2e (see docs/e2e-test-cases.md). */
+const SEED_SIGNAL_FIXTURES = {
+  lateVsDue: {
+    baselineRed: 'Subscription Management',
+    aggressiveFixed: 'Subscription Management',
+  },
+  stabilization: {
+    active: 'In-app Notifications',
+    control: 'Stabilization control',
+  },
+  maintenance: {
+    scenario: 'Capacity Tight',
+  },
+} as const
+
 function buildOverviewRowsData(
   milestoneNameToId: Map<string, string>,
 ): Array<{ title: string; milestoneIds: string; displayOrder: number; color: string }> {
@@ -157,6 +172,7 @@ async function resetDatabaseForE2ESeed() {
   // Order matters: ScenarioPromotion uses onDelete Restrict on Scenario; ScenarioRelease FKs to Scenario + Release
   await prisma.scenarioPromotion.deleteMany()
   await prisma.scenarioRelease.deleteMany()
+  await prisma.scenarioFeatureMilestoneOverride.deleteMany()
   await prisma.featurePlacement.deleteMany()
   await prisma.release.deleteMany()
   await prisma.overviewRow.deleteMany()
@@ -299,7 +315,8 @@ async function main() {
     { title: 'Subscription Management', projectId: projects[2].id, milestoneId: milestones[2].id, costSprints: 3 },
     { title: 'Email Notifications', projectId: projects[3].id, milestoneId: milestones[0].id, costSprints: 2 },
     { title: 'Push Notifications', projectId: projects[3].id, milestoneId: milestones[1].id, costSprints: 3 },
-    { title: 'In-app Notifications', projectId: projects[3].id, milestoneId: milestones[2].id, costSprints: 2 },
+    { title: 'In-app Notifications', projectId: projects[3].id, milestoneId: milestones[2].id, costSprints: 2, allowStabilizationDelivery: true },
+    { title: 'Stabilization control', projectId: projects[2].id, milestoneId: milestones[2].id, costSprints: 2, allowStabilizationDelivery: false },
     { title: 'Advanced audit log', projectId: projects[1].id, milestoneId: milestones[3].id, costSprints: 3 },
     { title: 'Partner webhooks', projectId: projects[2].id, milestoneId: milestones[3].id, costSprints: 3 },
     { title: 'Spike: real-time sync', projectId: projects[0].id, milestoneId: null, costSprints: 2 },
@@ -332,9 +349,10 @@ async function main() {
     { featureId: features[8].id, squadId: squads[3].id, startSprint: 4 },
     { featureId: features[9].id, squadId: squads[3].id, startSprint: 7 },
     { featureId: features[10].id, squadId: squads[4].id, startSprint: 16 },
-    { featureId: features[11].id, squadId: squads[3].id, startSprint: 10 },
-    { featureId: features[12].id, squadId: squads[0].id, startSprint: 20 },
-    { featureId: features[13].id, squadId: squads[5].id, startSprint: 24 },
+    { featureId: features[11].id, squadId: squads[2].id, startSprint: 17 },
+    { featureId: features[12].id, squadId: squads[3].id, startSprint: 10 },
+    { featureId: features[13].id, squadId: squads[0].id, startSprint: 20 },
+    { featureId: features[14].id, squadId: squads[5].id, startSprint: 24 },
   ]
 
   await Promise.all(
@@ -371,12 +389,12 @@ async function main() {
     { featureId: features[8].id, squadId: squads[3].id, startSprint: 2 },
     { featureId: features[9].id, squadId: squads[3].id, startSprint: 5 },
     { featureId: features[10].id, squadId: squads[4].id, startSprint: 14 },
-    { featureId: features[11].id, squadId: squads[3].id, startSprint: 8 },
+    { featureId: features[12].id, squadId: squads[3].id, startSprint: 8 },
     // Completes sprint 16 vs baseline 22: same calendar quarter mapping would hide a diff (both land in
     // the train starting 20). End 16 maps to the prior train so overview quarter badges show “earlier”.
-    { featureId: features[12].id, squadId: squads[0].id, startSprint: 14 },
-    { featureId: features[17].id, squadId: squads[3].id, startSprint: 12 },
-    { featureId: features[18].id, squadId: squads[1].id, startSprint: 15 },
+    { featureId: features[13].id, squadId: squads[0].id, startSprint: 14 },
+    { featureId: features[18].id, squadId: squads[3].id, startSprint: 12 },
+    { featureId: features[19].id, squadId: squads[1].id, startSprint: 15 },
   ]
   await Promise.all(
     aggressivePlacementsData.map((data, index) =>
@@ -392,11 +410,11 @@ async function main() {
   await prisma.scenarioFeatureMilestoneOverride.createMany({
     data: [
       { scenarioId: aggressiveScenario.id, featureId: features[0].id, milestoneIdOverride: milestones[1].id },
-      { scenarioId: aggressiveScenario.id, featureId: features[14].id, milestoneIdOverride: milestones[0].id },
       { scenarioId: aggressiveScenario.id, featureId: features[15].id, milestoneIdOverride: milestones[0].id },
       { scenarioId: aggressiveScenario.id, featureId: features[16].id, milestoneIdOverride: milestones[0].id },
-      { scenarioId: aggressiveScenario.id, featureId: features[17].id, milestoneIdOverride: milestones[1].id },
+      { scenarioId: aggressiveScenario.id, featureId: features[17].id, milestoneIdOverride: milestones[0].id },
       { scenarioId: aggressiveScenario.id, featureId: features[18].id, milestoneIdOverride: milestones[1].id },
+      { scenarioId: aggressiveScenario.id, featureId: features[19].id, milestoneIdOverride: milestones[1].id },
     ],
   })
 
@@ -417,6 +435,28 @@ async function main() {
   }
 
   console.log(`Created aggressive scenario with ${aggressivePlacementsData.length} placements`)
+
+  // Maintenance capacity shortfall: same placements as baseline with high maintenance requirement.
+  const capacityTightScenario = await prisma.scenario.create({
+    data: {
+      name: SEED_SIGNAL_FIXTURES.maintenance.scenario,
+      parentScenarioId: defaultScenario.id,
+      isDefault: false,
+      maintenanceSprintsPerQuarter: 28,
+    },
+  })
+  await Promise.all(
+    placementsData.map((data, index) =>
+      prisma.featurePlacement.create({
+        data: {
+          scenarioId: capacityTightScenario.id,
+          ...data,
+          displayOrder: index,
+        },
+      })
+    )
+  )
+  console.log(`Created ${SEED_SIGNAL_FIXTURES.maintenance.scenario} scenario with maintenance warning fixtures`)
 
   console.log('Seeding completed!')
 }

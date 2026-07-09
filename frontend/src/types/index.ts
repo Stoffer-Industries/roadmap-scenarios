@@ -40,6 +40,7 @@ export interface Feature {
   projectId: string | null
   milestoneId: string | null
   costSprints: number
+  allowStabilizationDelivery: boolean
   createdAt: string
   updatedAt: string
   project?: Project | null
@@ -127,6 +128,7 @@ export interface CreateFeatureRequest {
   projectId?: string
   milestoneId?: string
   costSprints: number
+  allowStabilizationDelivery?: boolean
   scenarioId?: string
 }
 
@@ -136,6 +138,7 @@ export interface UpdateFeatureRequest {
   projectId?: string | null
   milestoneId?: string | null
   costSprints?: number
+  allowStabilizationDelivery?: boolean
   /** When provided for non-default scenarios, placed-feature cost edits apply to scenario override. */
   scenarioId?: string
 }

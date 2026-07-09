@@ -334,4 +334,12 @@ test.describe('Quarterly Overview', () => {
     await expect(withoutBadgeLocator).toContainText('Notification Templates')
     await expect(withoutBadgeLocator.getByTestId('overview-group-quarter-diff')).toHaveCount(0)
   })
+
+  test('overview shows behind-schedule warning for late milestone group on Baseline', async ({ page }) => {
+    await page.goto('/overview')
+    await page.getByTestId('main-nav').waitFor({ state: 'visible', timeout: 10000 })
+    await selectScenarioByExactName(page, 'Baseline')
+    await expect(page.getByTestId('overview-group-late-warning').first()).toBeVisible()
+    await expect(page.getByTestId('roadmap-signal-late_vs_milestone_due').first()).toBeVisible()
+  })
 })

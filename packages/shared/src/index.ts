@@ -37,3 +37,32 @@ export {
   type PlacementForScenarioDiff,
   type ScenarioApproveChange,
 } from './featureQuarterDiff.js'
+export {
+  releaseTrainLastCalendarDay,
+  featureCompletionCutoffSprint,
+  findDeliveryReleaseForFeatureCompletionSprint,
+  findDeliveryReleaseForCompletionSprint,
+  featureCompletionEndSprint,
+  maxGroupCompletionEndSprint,
+  isFeatureCompletingInStabilizationWindow,
+  isReleaseTrainEndAfterDueDate,
+  type ReleaseWindowLike,
+  type FeatureDeliveryLike,
+} from './roadmapDelivery.js'
+export {
+  evaluateRoadmapSignals,
+  indexFeatureSignals,
+  indexMilestoneGroupSignals,
+  indexQuarterSignals,
+  hasCriticalFeatureSignal,
+  hasStabilizationFeatureSignal,
+  primaryRoadmapSignal,
+  ROADMAP_SIGNAL_COLORS,
+  type RoadmapSignal,
+  type RoadmapSignalId,
+  type RoadmapSignalScope,
+  type RoadmapSignalSeverity,
+  type RoadmapSignalContext,
+  type FeatureForRoadmapSignals,
+  type PlacementForRoadmapSignals,
+} from './roadmapSignals.js'

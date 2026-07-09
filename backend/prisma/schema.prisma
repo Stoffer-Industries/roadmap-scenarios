@@ -53,14 +53,16 @@ model Squad {
 }
 
 model Feature {
-  id          String             @id @default(uuid())
-  title       String
-  description String?
-  projectId   String?
-  milestoneId String?
-  costSprints Int                @default(1)
-  createdAt   DateTime           @default(now())
-  updatedAt   DateTime           @updatedAt
+  id                         String             @id @default(uuid())
+  title                      String
+  description                String?
+  projectId                  String?
+  milestoneId                String?
+  costSprints                Int                @default(1)
+  /// When true, feature may complete during the release stabilization window (after startSprint, on or before endSprint) and still ship on that release.
+  allowStabilizationDelivery Boolean            @default(false)
+  createdAt                  DateTime           @default(now())
+  updatedAt                  DateTime           @updatedAt
   project     Project?           @relation(fields: [projectId], references: [id], onDelete: SetNull)
   milestone   Milestone?         @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
   placements  FeaturePlacement[]

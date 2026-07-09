@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { addMonths, format } from 'date-fns'
 import { SPRINTS_PER_MONTH, SPRINTS_PER_QUARTER, timelineStartDate } from '@roadmap/shared'
-import QuarterWarning, { type Warning } from './QuarterWarning'
+import type { RoadmapSignal } from '@roadmap/shared'
+import QuarterWarning, { roadmapSignalToWarning, type Warning } from './QuarterWarning'
 import type { FeaturePlacement, Feature, Squad, Scenario } from '../../types'
 import { effectiveFeatureCostSprints } from '../../utils/placementCost'
 import {
@@ -29,6 +30,7 @@ interface TimelineHeaderProps {
   milestoneDueDateLayout?: MilestoneDueDateLayoutItem[]
   milestoneDueDateRowCount?: number
   currentSprint?: number
+  quarterSignals?: Map<number, RoadmapSignal[]>
 }
 
 export default function TimelineHeader({
@@ -44,6 +46,7 @@ export default function TimelineHeader({
   milestoneDueDateLayout = [],
   milestoneDueDateRowCount = 0,
   currentSprint = 0,
+  quarterSignals,
 }: TimelineHeaderProps) {
   const startDate = timelineStartDate()
 
@@ -112,8 +115,18 @@ export default function TimelineHeader({
 
       const availableMaintenance = totalSquadSprintsPerQuarter - usedSprintSlots
       const warnings: Warning[] = []
+      const signalList = quarterSignals?.get(q) ?? []
 
-      if (requiredMaintenance > 0 && availableMaintenance < requiredMaintenance) {
+      if (signalList.length > 0) {
+        for (const signal of signalList) {
+          warnings.push(
+            roadmapSignalToWarning(
+              signal,
+              onFixMaintenance ? () => onFixMaintenance(q) : undefined,
+            ),
+          )
+        }
+      } else if (requiredMaintenance > 0 && availableMaintenance < requiredMaintenance) {
         warnings.push({
           type: 'maintenance',
           message: `Only ${availableMaintenance}/${requiredMaintenance} maintenance sprints`,
@@ -127,7 +140,7 @@ export default function TimelineHeader({
     }
 
     return stats
-  }, [placements, squads, scenario, months.length, onFixMaintenance])
+  }, [placements, squads, scenario, months.length, onFixMaintenance, quarterSignals])
 
   const milestoneRowHeight = showMilestoneDueDates
     ? milestoneDueDatesRowHeightPx(milestoneDueDateRowCount)

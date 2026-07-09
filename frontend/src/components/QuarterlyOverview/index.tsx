@@ -12,15 +12,15 @@ import {
   getMilestoneGroupQuarterDiff,
   SPRINTS_PER_QUARTER,
 } from '../../utils/featureQuarterDiff'
+import { useRoadmapSignals } from '../../hooks/useRoadmapSignals'
 import {
   computeMilestoneGroupsForRelease,
   maxGroupCompletionEndSprint,
 } from '../../utils/overviewReleaseMilestoneGroups'
-import { releaseTrainLastCalendarDay } from '../../utils/calendarDeliveryRelease'
 import { PLACEMENT_NO_MILESTONE_SENTINEL } from '../../constants/placementMilestone'
 import { effectiveFeatureMilestoneId } from '../../utils/placementCost'
-import { formatReleaseEndDate } from '@roadmap/shared'
-import QuarterWarning, { type Warning } from '../CalendarView/QuarterWarning'
+import { formatReleaseEndDate, primaryRoadmapSignal } from '@roadmap/shared'
+import RoadmapSignalCardChrome, { getRoadmapSignalCardBorderStyle } from '../common/RoadmapSignalCardChrome'
 
 // Helper function to lighten a hex color for backgrounds
 function lightenColor(hex: string, percent: number = 85): string {
@@ -204,6 +204,49 @@ export default function QuarterlyOverview() {
 
     return map
   }, [features, baselinePlacementMap, baselineScenarioFeatureMilestoneOverrideMap])
+
+  const currentScenario = useMemo(
+    () => scenarios.find((s) => s.id === currentScenarioId) ?? null,
+    [scenarios, currentScenarioId],
+  )
+
+  const roadmapSignalContext = useMemo(() => {
+    if (!currentScenario) return null
+
+    const dueDateRecord: Record<string, string> = {}
+    dueDateByProjectMilestone.forEach((value, key) => {
+      dueDateRecord[key] = value
+    })
+
+    const scenarioFeatureMilestoneOverrides: Record<string, { milestoneIdOverride: string }> = {}
+    currentScenarioFeatureMilestoneOverrideMap.forEach((value, key) => {
+      scenarioFeatureMilestoneOverrides[key] = value
+    })
+
+    return {
+      features,
+      placements: placements.map((p) => ({
+        featureId: p.featureId,
+        startSprint: p.startSprint,
+        costSprintsOverride: p.costSprintsOverride,
+        milestoneIdOverride: p.milestoneIdOverride,
+      })),
+      releases: scenarioReleases,
+      dueDateByProjectMilestone: dueDateRecord,
+      scenarioFeatureMilestoneOverrides,
+      hiddenProjectIds,
+    }
+  }, [
+    currentScenario,
+    features,
+    placements,
+    scenarioReleases,
+    dueDateByProjectMilestone,
+    currentScenarioFeatureMilestoneOverrideMap,
+    hiddenProjectIds,
+  ])
+
+  const { milestoneGroupSignals } = useRoadmapSignals(roadmapSignalContext)
 
   // Calculate which quarter a sprint falls into (1-indexed)
   const getQuarter = (sprint: number) => Math.floor(sprint / SPRINTS_PER_QUARTER) + 1
@@ -462,30 +505,9 @@ export default function QuarterlyOverview() {
                                     placementMap
                                   )
 
-                                  // Late delivery: projected delivery (this release's train end)
-                                  // lands after the milestone's due date. Mirrors the Calendar view.
-                                  const groupDueDate =
-                                    milestone && project
-                                      ? dueDateByProjectMilestone.get(`${project.id}:${milestone.id}`)
-                                      : undefined
-                                  const isLate =
-                                    groupDueDate != null &&
-                                    currentGroupEndSprint != null &&
-                                    releaseTrainLastCalendarDay(release.endSprint).getTime() >
-                                      new Date(`${groupDueDate}T12:00:00.000Z`).getTime()
-                                  const lateWarnings: Warning[] = isLate
-                                    ? [
-                                        {
-                                          type: 'deadline',
-                                          message: 'Behind schedule',
-                                          detail: `Projected delivery (${formatReleaseEndDate(
-                                            release.endSprint
-                                          )}) is after the ${milestone!.name} due date (${groupDueDate}).`,
-                                          canFix: false,
-                                        },
-                                      ]
-                                    : []
                                   const groupKey = `${milestone?.id ?? 'no-milestone'}:${project?.id ?? 'null'}`
+                                  const groupSignals = milestoneGroupSignals.get(groupKey) ?? []
+                                  const primaryGroupSignal = primaryRoadmapSignal(groupSignals)
                                   const baselineGroupFeatures =
                                     baselineFeaturesByGroupKey.get(groupKey) ?? []
                                   const baselineGroupEndSprint = maxGroupCompletionEndSprint(
@@ -508,13 +530,23 @@ export default function QuarterlyOverview() {
                                   return (
                                     <div
                                       key={`${milestone?.id || 'no-milestone'}-${project?.id || 'null'}`}
-                                      className="rounded-md border-2 p-2"
+                                      className="rounded-md overflow-hidden"
                                       data-testid={`overview-group-${release.id}-${milestone?.id || 'no-milestone'}-${project?.id || 'null'}`}
-                                      style={{ 
-                                        borderColor: borderColor,
-                                        backgroundColor: backgroundColor
-                                      }}
+                                      style={getRoadmapSignalCardBorderStyle(groupSignals, borderColor)}
                                     >
+                                      {primaryGroupSignal && (
+                                        <RoadmapSignalCardChrome
+                                          signals={groupSignals}
+                                          variant="milestone"
+                                          size="md"
+                                          backgroundColor={backgroundColor}
+                                          dataTestId="overview-group-late-warning"
+                                        />
+                                      )}
+                                      <div
+                                        className="p-2"
+                                        style={{ backgroundColor: backgroundColor }}
+                                      >
                                       {/* Header: chips left, same quarter badge as feature rows (right) */}
                                       <div className="mb-1.5 flex items-center justify-between gap-2 text-[10px] text-gray-600">
                                         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
@@ -526,11 +558,6 @@ export default function QuarterlyOverview() {
                                           )}
                                         </div>
                                         <div className="flex flex-shrink-0 items-center gap-0.5">
-                                          {isLate && (
-                                            <span data-testid="overview-group-late-warning">
-                                              <QuarterWarning warnings={lateWarnings} variant="critical" />
-                                            </span>
-                                          )}
                                           {/* Reserved column so warnings align whether or not the Q badge is present */}
                                           <span className="inline-flex min-w-[2.25rem] flex-shrink-0 justify-end">
                                             {groupQuarterDiff !== null && (
@@ -623,6 +650,7 @@ export default function QuarterlyOverview() {
                                           )
                                         })}
                                       </ul>
+                                      </div>
                                     </div>
                                   )
                                 })}
