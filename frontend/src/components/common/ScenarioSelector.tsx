@@ -258,6 +258,18 @@ export default function ScenarioSelector() {
     enabled: isApproveModalOpen && !!defaultScenario?.id,
   })
 
+  const { data: approveCandidateFeatureStabilizationOverrides = [] } = useQuery({
+    queryKey: ['featureStabilizationOverrides', currentScenarioId],
+    queryFn: () => scenariosApi.getFeatureStabilizationOverrides(currentScenarioId!),
+    enabled: isApproveModalOpen && !!currentScenarioId,
+  })
+
+  const { data: approveBaselineFeatureStabilizationOverrides = [] } = useQuery({
+    queryKey: ['featureStabilizationOverrides', defaultScenario?.id],
+    queryFn: () => scenariosApi.getFeatureStabilizationOverrides(defaultScenario!.id),
+    enabled: isApproveModalOpen && !!defaultScenario?.id,
+  })
+
   const { data: approveFeatures = [] } = useQuery({
     queryKey: ['features'],
     queryFn: () => featuresApi.list(),
@@ -347,6 +359,18 @@ export default function ScenarioSelector() {
       approveBaselineFeatureMilestoneOverrides.map(override => [
         override.featureId,
         { milestoneIdOverride: override.milestoneIdOverride },
+      ])
+    )
+    const currentFeatureStabilizationOverrideById = new Map(
+      approveCandidateFeatureStabilizationOverrides.map(override => [
+        override.featureId,
+        { allowStabilizationDelivery: override.allowStabilizationDelivery },
+      ])
+    )
+    const baselineFeatureStabilizationOverrideById = new Map(
+      approveBaselineFeatureStabilizationOverrides.map(override => [
+        override.featureId,
+        { allowStabilizationDelivery: override.allowStabilizationDelivery },
       ])
     )
     const milestoneMap = new Map(approveMilestones.map(m => [m.id, m]))
@@ -483,7 +507,8 @@ export default function ScenarioSelector() {
         milestoneMap,
         projectMap,
         new Set(),
-        currentFeatureMilestoneOverrideById as Map<string, { milestoneIdOverride: string }>
+        currentFeatureMilestoneOverrideById as Map<string, { milestoneIdOverride: string }>,
+        currentFeatureStabilizationOverrideById,
       )
       groups.forEach(group => {
         currentDeliveredKeys.add(
@@ -502,7 +527,8 @@ export default function ScenarioSelector() {
         milestoneMap,
         projectMap,
         new Set(),
-        baselineFeatureMilestoneOverrideById as Map<string, { milestoneIdOverride: string }>
+        baselineFeatureMilestoneOverrideById as Map<string, { milestoneIdOverride: string }>,
+        baselineFeatureStabilizationOverrideById,
       )
       groups.forEach(group => {
         baselineDeliveredKeys.add(
@@ -748,6 +774,8 @@ export default function ScenarioSelector() {
     approveBaselinePlacements,
     approveCandidateFeatureMilestoneOverrides,
     approveBaselineFeatureMilestoneOverrides,
+    approveCandidateFeatureStabilizationOverrides,
+    approveBaselineFeatureStabilizationOverrides,
     approveFeaturesForDiff,
     approveProjects,
     approveMilestones,

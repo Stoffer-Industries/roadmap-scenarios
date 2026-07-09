@@ -190,6 +190,15 @@ export default function CalendarView() {
     enabled: !!currentScenarioId,
   })
 
+  const { data: scenarioFeatureStabilizationOverrides = [] } = useQuery({
+    queryKey: ['featureStabilizationOverrides', currentScenarioId],
+    queryFn: () =>
+      currentScenarioId
+        ? scenariosApi.getFeatureStabilizationOverrides(currentScenarioId)
+        : Promise.resolve([]),
+    enabled: !!currentScenarioId,
+  })
+
   const { data: calendarReleases = [] } = useQuery({
     queryKey: ['calendar-releases', currentScenarioId],
     queryFn: () =>
@@ -210,6 +219,14 @@ export default function CalendarView() {
     })
     return m
   }, [scenarioFeatureMilestoneOverrides])
+
+  const scenarioFeatureStabilizationOverrideByFeatureId = useMemo(() => {
+    const m = new Map<string, { allowStabilizationDelivery: boolean }>()
+    scenarioFeatureStabilizationOverrides.forEach(override => {
+      m.set(override.featureId, { allowStabilizationDelivery: override.allowStabilizationDelivery })
+    })
+    return m
+  }, [scenarioFeatureStabilizationOverrides])
 
   const [isFixingMaintenance, setIsFixingMaintenance] = useState(false)
   const [detailFeature, setDetailFeature] = useState<Feature | null>(null)
@@ -234,6 +251,7 @@ export default function CalendarView() {
     displayOrder: number
     costSprintsOverride?: number | null
     milestoneIdOverride?: string | null
+    allowStabilizationDelivery?: boolean
   }
 
   const applyOptimisticPlacements = (scenarioId: string, newPlacements: PlacementPayload[]) => {
@@ -245,6 +263,10 @@ export default function CalendarView() {
         p.costSprintsOverride !== undefined ? p.costSprintsOverride : (existing?.costSprintsOverride ?? null)
       const mo =
         p.milestoneIdOverride !== undefined ? p.milestoneIdOverride : (existing?.milestoneIdOverride ?? null)
+      const stab =
+        p.allowStabilizationDelivery !== undefined
+          ? p.allowStabilizationDelivery
+          : (existing?.allowStabilizationDelivery ?? false)
       return {
         id: existing?.id ?? `optimistic-${p.featureId}`,
         scenarioId,
@@ -254,6 +276,7 @@ export default function CalendarView() {
         displayOrder: p.displayOrder,
         costSprintsOverride: co,
         milestoneIdOverride: mo,
+        allowStabilizationDelivery: stab,
         createdAt: existing?.createdAt ?? now,
         updatedAt: now,
       }
@@ -335,6 +358,7 @@ export default function CalendarView() {
           displayOrder: p.displayOrder,
           costSprintsOverride: p.costSprintsOverride ?? null,
           milestoneIdOverride: p.milestoneIdOverride ?? null,
+          allowStabilizationDelivery: p.allowStabilizationDelivery ?? false,
         }
       })
 
@@ -437,6 +461,11 @@ export default function CalendarView() {
       scenarioFeatureMilestoneOverrides[key] = value
     })
 
+    const scenarioFeatureStabilizationOverrides: Record<string, { allowStabilizationDelivery: boolean }> = {}
+    scenarioFeatureStabilizationOverrideByFeatureId.forEach((value, key) => {
+      scenarioFeatureStabilizationOverrides[key] = value
+    })
+
     return {
       features,
       placements: placements.map((p) => ({
@@ -444,10 +473,12 @@ export default function CalendarView() {
         startSprint: p.startSprint,
         costSprintsOverride: p.costSprintsOverride,
         milestoneIdOverride: p.milestoneIdOverride,
+        allowStabilizationDelivery: p.allowStabilizationDelivery,
       })),
       releases: calendarReleases,
       dueDateByProjectMilestone,
       scenarioFeatureMilestoneOverrides,
+      scenarioFeatureStabilizationOverrides,
       hiddenProjectIds,
       maintenanceSprintsPerQuarter: currentScenario.maintenanceSprintsPerQuarter,
       squadCount: squads.length,
@@ -461,6 +492,7 @@ export default function CalendarView() {
     calendarMilestoneDueDates,
     hiddenProjectIds,
     scenarioFeatureMilestoneOverrideByFeatureId,
+    scenarioFeatureStabilizationOverrideByFeatureId,
     squads.length,
     totalSprints,
   ])
@@ -579,6 +611,7 @@ export default function CalendarView() {
             scenarioFeatureMilestoneOverrideByFeatureId.get(feature.id)
           )
         : null
+    const draggedStabilizationDelivery = placementForDragged?.allowStabilizationDelivery ?? false
     if (!feature) {
       resetDragState()
       return
@@ -599,6 +632,7 @@ export default function CalendarView() {
           displayOrder: p.displayOrder,
           costSprintsOverride: p.costSprintsOverride ?? null,
           milestoneIdOverride: p.milestoneIdOverride ?? null,
+          allowStabilizationDelivery: p.allowStabilizationDelivery ?? false,
         }))
     } else {
       const match = overId.match(/squad-(.+)-sprint-(\d+)/)
@@ -636,6 +670,7 @@ export default function CalendarView() {
           displayOrder: newPlacementsForSquad.length,
           costSprintsOverride: draggedCostOverridePatch,
           milestoneIdOverride: draggedMilestoneOverridePatch,
+          allowStabilizationDelivery: draggedStabilizationDelivery,
         })
         currentPosition = Math.max(currentPosition, startSprint) + draggedCost
         inserted = true
@@ -649,6 +684,7 @@ export default function CalendarView() {
         displayOrder: newPlacementsForSquad.length,
         costSprintsOverride: p.costSprintsOverride ?? null,
         milestoneIdOverride: p.milestoneIdOverride ?? null,
+        allowStabilizationDelivery: p.allowStabilizationDelivery ?? false,
       })
       currentPosition = Math.max(currentPosition, p.startSprint) + pCost
     })
@@ -662,6 +698,7 @@ export default function CalendarView() {
         displayOrder: newPlacementsForSquad.length,
         costSprintsOverride: draggedCostOverridePatch,
         milestoneIdOverride: draggedMilestoneOverridePatch,
+        allowStabilizationDelivery: draggedStabilizationDelivery,
       })
     }
 
@@ -674,6 +711,7 @@ export default function CalendarView() {
           displayOrder: p.displayOrder,
           costSprintsOverride: p.costSprintsOverride ?? null,
           milestoneIdOverride: p.milestoneIdOverride ?? null,
+          allowStabilizationDelivery: p.allowStabilizationDelivery ?? false,
         })),
         ...newPlacementsForSquad,
       ]
@@ -697,6 +735,7 @@ export default function CalendarView() {
     displayOrder: p.displayOrder,
     costSprintsOverride: p.costSprintsOverride ?? null,
     milestoneIdOverride: p.milestoneIdOverride ?? null,
+    allowStabilizationDelivery: p.allowStabilizationDelivery ?? false,
   })
 
   const handlePlacementCostResize = (featureId: string, newCostSprints: number) => {
@@ -737,6 +776,7 @@ export default function CalendarView() {
         displayOrder: reflowedSquadPayload.length,
         costSprintsOverride: isResized ? override : p.costSprintsOverride ?? null,
         milestoneIdOverride: p.milestoneIdOverride ?? null,
+        allowStabilizationDelivery: p.allowStabilizationDelivery ?? false,
       })
 
       currentPosition = startSprint + cost

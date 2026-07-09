@@ -121,6 +121,15 @@ export default function QuarterlyOverview() {
     enabled: !!baselineScenarioId,
   })
 
+  const { data: currentScenarioFeatureStabilizationOverrides = [] } = useQuery({
+    queryKey: ['featureStabilizationOverrides', currentScenarioId],
+    queryFn: () =>
+      currentScenarioId
+        ? scenariosApi.getFeatureStabilizationOverrides(currentScenarioId)
+        : Promise.resolve([]),
+    enabled: !!currentScenarioId,
+  })
+
   const { data: overviewRows = [] } = useQuery({
     queryKey: ['overviewRows'],
     queryFn: overviewRowsApi.list,
@@ -184,6 +193,14 @@ export default function QuarterlyOverview() {
     return map
   }, [baselineScenarioFeatureMilestoneOverrides])
 
+  const currentScenarioFeatureStabilizationOverrideMap = useMemo(() => {
+    const map = new Map<string, { allowStabilizationDelivery: boolean }>()
+    currentScenarioFeatureStabilizationOverrides.forEach(override =>
+      map.set(override.featureId, { allowStabilizationDelivery: override.allowStabilizationDelivery })
+    )
+    return map
+  }, [currentScenarioFeatureStabilizationOverrides])
+
   const baselineFeaturesByGroupKey = useMemo(() => {
     const map = new Map<string, Feature[]>()
 
@@ -223,6 +240,11 @@ export default function QuarterlyOverview() {
       scenarioFeatureMilestoneOverrides[key] = value
     })
 
+    const scenarioFeatureStabilizationOverrides: Record<string, { allowStabilizationDelivery: boolean }> = {}
+    currentScenarioFeatureStabilizationOverrideMap.forEach((value, key) => {
+      scenarioFeatureStabilizationOverrides[key] = value
+    })
+
     return {
       features,
       placements: placements.map((p) => ({
@@ -230,10 +252,12 @@ export default function QuarterlyOverview() {
         startSprint: p.startSprint,
         costSprintsOverride: p.costSprintsOverride,
         milestoneIdOverride: p.milestoneIdOverride,
+        allowStabilizationDelivery: p.allowStabilizationDelivery,
       })),
       releases: scenarioReleases,
       dueDateByProjectMilestone: dueDateRecord,
       scenarioFeatureMilestoneOverrides,
+      scenarioFeatureStabilizationOverrides,
       hiddenProjectIds,
     }
   }, [
@@ -243,6 +267,7 @@ export default function QuarterlyOverview() {
     scenarioReleases,
     dueDateByProjectMilestone,
     currentScenarioFeatureMilestoneOverrideMap,
+    currentScenarioFeatureStabilizationOverrideMap,
     hiddenProjectIds,
   ])
 
@@ -290,7 +315,8 @@ export default function QuarterlyOverview() {
         milestoneMap,
         projectMap,
         hiddenProjectIds,
-        currentScenarioFeatureMilestoneOverrideMap
+        currentScenarioFeatureMilestoneOverrideMap,
+        currentScenarioFeatureStabilizationOverrideMap,
       ),
     [
       features,
@@ -300,7 +326,8 @@ export default function QuarterlyOverview() {
       projectMap,
       hiddenProjectIds,
       currentScenarioFeatureMilestoneOverrideMap,
-    ]
+      currentScenarioFeatureStabilizationOverrideMap,
+    ],
   )
 
   // Get quarters to display (show 8 quarters = 2 years)

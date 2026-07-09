@@ -1,8 +1,10 @@
 import type { Feature, FeaturePlacement, Milestone, Project, Release } from '../types'
 import {
+  effectiveAllowStabilizationDelivery,
   featureCompletionCutoffSprint,
   findDeliveryReleaseForFeatureCompletionSprint,
   maxGroupCompletionEndSprint as sharedMaxGroupCompletionEndSprint,
+  type FeatureDeliveryLike,
 } from '@roadmap/shared'
 import { PLACEMENT_NO_MILESTONE_SENTINEL } from '../constants/placementMilestone'
 import { effectiveFeatureCostSprints, effectiveFeatureMilestoneId } from './placementCost'
@@ -32,6 +34,18 @@ function featureEndSprint(feature: Feature, placement: FeaturePlacement): number
   return placement.startSprint + effectiveFeatureCostSprints(feature, placement)
 }
 
+function featureDeliveryProps(
+  placement: FeaturePlacement,
+  scenarioStabilizationOverride?: { allowStabilizationDelivery: boolean },
+): FeatureDeliveryLike {
+  return {
+    allowStabilizationDelivery: effectiveAllowStabilizationDelivery(
+      placement,
+      scenarioStabilizationOverride,
+    ),
+  }
+}
+
 function isSameRelease(a: Release, b: Release): boolean {
   if (a.id != null && b.id != null) return a.id === b.id
   return a.startSprint === b.startSprint && a.endSprint === b.endSprint
@@ -50,7 +64,8 @@ export function computeMilestoneGroupsForRelease(
   milestoneMap: Map<string, Milestone>,
   projectMap: Map<string, Project>,
   hiddenProjectIds: Set<string>,
-  scenarioFeatureMilestoneOverrideMap?: Map<string, { milestoneIdOverride: string }>
+  scenarioFeatureMilestoneOverrideMap?: Map<string, { milestoneIdOverride: string }>,
+  scenarioFeatureStabilizationOverrideMap?: Map<string, { allowStabilizationDelivery: boolean }>,
 ): OverviewMilestoneGroup[] {
   const milestoneIdSet = new Set(milestoneIds)
   const includeNoMilestone = milestoneIdSet.has(PLACEMENT_NO_MILESTONE_SENTINEL)
@@ -96,8 +111,9 @@ export function computeMilestoneGroupsForRelease(
         if (!placement) continue
 
         const endSprint = featureEndSprint(feature, placement)
+        const stabilizationOverride = scenarioFeatureStabilizationOverrideMap?.get(feature.id)
         const deliveryRelease = findDeliveryReleaseForFeatureCompletionSprint(
-          feature,
+          featureDeliveryProps(placement, stabilizationOverride),
           endSprint,
           sortedReleases,
         )
@@ -133,7 +149,14 @@ export function computeMilestoneGroupsForRelease(
         }
         const featureEndSprint =
           placement.startSprint + effectiveFeatureCostSprints(feature, placement)
-        if (featureEndSprint > featureCompletionCutoffSprint(feature, release)) {
+        const stabilizationOverride = scenarioFeatureStabilizationOverrideMap?.get(feature.id)
+        if (
+          featureEndSprint >
+          featureCompletionCutoffSprint(
+            featureDeliveryProps(placement, stabilizationOverride),
+            release,
+          )
+        ) {
           allCompleted = false
           break
         }
@@ -152,8 +175,11 @@ export function computeMilestoneGroupsForRelease(
 
         if (!slowestFeature) return
 
+        const slowestPlacement = placementMap.get(slowestFeature.id)!
+        const slowestStabilizationOverride =
+          scenarioFeatureStabilizationOverrideMap?.get(slowestFeature.id)
         const deliveryRelease = findDeliveryReleaseForFeatureCompletionSprint(
-          slowestFeature,
+          featureDeliveryProps(slowestPlacement, slowestStabilizationOverride),
           latestEndSprint,
           sortedReleases,
         )

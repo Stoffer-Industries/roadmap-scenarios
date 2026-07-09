@@ -173,6 +173,7 @@ async function resetDatabaseForE2ESeed() {
   await prisma.scenarioPromotion.deleteMany()
   await prisma.scenarioRelease.deleteMany()
   await prisma.scenarioFeatureMilestoneOverride.deleteMany()
+  await prisma.scenarioFeatureStabilizationOverride.deleteMany()
   await prisma.featurePlacement.deleteMany()
   await prisma.release.deleteMany()
   await prisma.overviewRow.deleteMany()
@@ -315,8 +316,8 @@ async function main() {
     { title: 'Subscription Management', projectId: projects[2].id, milestoneId: milestones[2].id, costSprints: 3 },
     { title: 'Email Notifications', projectId: projects[3].id, milestoneId: milestones[0].id, costSprints: 2 },
     { title: 'Push Notifications', projectId: projects[3].id, milestoneId: milestones[1].id, costSprints: 3 },
-    { title: 'In-app Notifications', projectId: projects[3].id, milestoneId: milestones[2].id, costSprints: 2, allowStabilizationDelivery: true },
-    { title: 'Stabilization control', projectId: projects[2].id, milestoneId: milestones[2].id, costSprints: 2, allowStabilizationDelivery: false },
+    { title: 'In-app Notifications', projectId: projects[3].id, milestoneId: milestones[2].id, costSprints: 2 },
+    { title: 'Stabilization control', projectId: projects[2].id, milestoneId: milestones[2].id, costSprints: 2 },
     { title: 'Advanced audit log', projectId: projects[1].id, milestoneId: milestones[3].id, costSprints: 3 },
     { title: 'Partner webhooks', projectId: projects[2].id, milestoneId: milestones[3].id, costSprints: 3 },
     { title: 'Spike: real-time sync', projectId: projects[0].id, milestoneId: null, costSprints: 2 },
@@ -348,7 +349,7 @@ async function main() {
     { featureId: features[7].id, squadId: squads[5].id, startSprint: 0 },
     { featureId: features[8].id, squadId: squads[3].id, startSprint: 4 },
     { featureId: features[9].id, squadId: squads[3].id, startSprint: 7 },
-    { featureId: features[10].id, squadId: squads[4].id, startSprint: 16 },
+    { featureId: features[10].id, squadId: squads[4].id, startSprint: 16, allowStabilizationDelivery: true },
     { featureId: features[11].id, squadId: squads[2].id, startSprint: 17 },
     { featureId: features[12].id, squadId: squads[3].id, startSprint: 10 },
     { featureId: features[13].id, squadId: squads[0].id, startSprint: 20 },

@@ -8,6 +8,7 @@ import type {
   CalendarRelease,
   ScenarioDelta,
   ScenarioFeatureMilestoneOverride,
+  ScenarioFeatureStabilizationOverride,
 } from '../types'
 
 export interface UpdateScenarioRequest {
@@ -42,6 +43,9 @@ export const scenariosApi = {
 
   getFeatureMilestoneOverrides: (scenarioId: string) =>
     api.get<ScenarioFeatureMilestoneOverride[]>(`/scenarios/${scenarioId}/feature-milestone-overrides`),
+
+  getFeatureStabilizationOverrides: (scenarioId: string) =>
+    api.get<ScenarioFeatureStabilizationOverride[]>(`/scenarios/${scenarioId}/feature-stabilization-overrides`),
 
   updatePlacements: (scenarioId: string, data: UpdatePlacementsRequest) =>
     api.patch<FeaturePlacement[]>(`/scenarios/${scenarioId}/placements`, data),

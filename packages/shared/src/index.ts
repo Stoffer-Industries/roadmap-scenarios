@@ -20,12 +20,15 @@ export {
 export {
   effectiveFeatureCostSprints,
   effectiveFeatureMilestoneId,
+  effectiveAllowStabilizationDelivery,
   scenarioFeatureMilestoneOverrideValue,
   type FeatureCostLike,
   type FeatureMilestoneLike,
   type PlacementCostLike,
   type PlacementMilestoneLike,
+  type PlacementStabilizationLike,
   type ScenarioFeatureMilestoneLike,
+  type ScenarioFeatureStabilizationLike,
 } from './placementEffective.js'
 export {
   quarterByReleaseOrSprint,

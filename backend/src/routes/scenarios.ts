@@ -158,7 +158,7 @@ router.post('/', async (req: Request, res: Response) => {
 
       // If parent scenario provided, clone its placements and release windows
       if (normalizedParentScenarioId) {
-        const [parentPlacements, parentScenarioReleases, parentFeatureMilestoneOverrides] = await Promise.all([
+        const [parentPlacements, parentScenarioReleases, parentFeatureMilestoneOverrides, parentStabilizationOverrides] = await Promise.all([
           tx.featurePlacement.findMany({
             where: { scenarioId: normalizedParentScenarioId },
           }),
@@ -166,6 +166,9 @@ router.post('/', async (req: Request, res: Response) => {
             where: { scenarioId: normalizedParentScenarioId },
           }),
           tx.scenarioFeatureMilestoneOverride.findMany({
+            where: { scenarioId: normalizedParentScenarioId },
+          }),
+          tx.scenarioFeatureStabilizationOverride.findMany({
             where: { scenarioId: normalizedParentScenarioId },
           }),
         ])
@@ -180,6 +183,7 @@ router.post('/', async (req: Request, res: Response) => {
               displayOrder: p.displayOrder,
               costSprintsOverride: p.costSprintsOverride,
               milestoneIdOverride: p.milestoneIdOverride,
+              allowStabilizationDelivery: p.allowStabilizationDelivery,
             })),
             // Defensive: parent data can be temporarily inconsistent in test/dev DBs.
             skipDuplicates: true,
@@ -205,6 +209,17 @@ router.post('/', async (req: Request, res: Response) => {
               scenarioId: created.id,
               featureId: override.featureId,
               milestoneIdOverride: override.milestoneIdOverride,
+            })),
+            skipDuplicates: true,
+          })
+        }
+
+        if (parentStabilizationOverrides.length > 0) {
+          await tx.scenarioFeatureStabilizationOverride.createMany({
+            data: parentStabilizationOverrides.map(override => ({
+              scenarioId: created.id,
+              featureId: override.featureId,
+              allowStabilizationDelivery: override.allowStabilizationDelivery,
             })),
             skipDuplicates: true,
           })
@@ -244,6 +259,28 @@ router.get('/:id/feature-milestone-overrides', async (req: Request, res: Respons
   } catch (error) {
     console.error('Error fetching scenario feature milestone overrides:', error)
     res.status(500).json({ message: 'Failed to fetch scenario feature milestone overrides' })
+  }
+})
+
+// Get scenario-specific stabilization overrides (unplaced branch features)
+router.get('/:id/feature-stabilization-overrides', async (req: Request, res: Response) => {
+  const prisma: PrismaClient = req.app.locals.prisma
+  const { id } = req.params
+
+  try {
+    const scenario = await prisma.scenario.findUnique({ where: { id } })
+    if (!scenario) {
+      return res.status(404).json({ message: 'Scenario not found' })
+    }
+
+    const overrides = await prisma.scenarioFeatureStabilizationOverride.findMany({
+      where: { scenarioId: id },
+      orderBy: { createdAt: 'asc' },
+    })
+    res.json(overrides)
+  } catch (error) {
+    console.error('Error fetching scenario feature stabilization overrides:', error)
+    res.status(500).json({ message: 'Failed to fetch scenario feature stabilization overrides' })
   }
 })
 
@@ -460,6 +497,14 @@ router.patch('/:id/placements', async (req: Request, res: Response) => {
     }
 
     // Delete existing placements for this scenario
+    const existingPlacements = await prisma.featurePlacement.findMany({
+      where: { scenarioId: id },
+      select: { featureId: true, allowStabilizationDelivery: true },
+    })
+    const stabilizationByFeatureId = new Map(
+      existingPlacements.map((p) => [p.featureId, p.allowStabilizationDelivery]),
+    )
+
     await prisma.featurePlacement.deleteMany({
       where: { scenarioId: id },
     })
@@ -473,6 +518,7 @@ router.patch('/:id/placements', async (req: Request, res: Response) => {
         displayOrder: number
         costSprintsOverride?: number | null
         milestoneIdOverride?: string | null
+        allowStabilizationDelivery?: boolean
       }
       for (const p of placements as PlacementIn[]) {
         if (p.costSprintsOverride != null && p.costSprintsOverride < 1) {
@@ -496,6 +542,10 @@ router.patch('/:id/placements', async (req: Request, res: Response) => {
             p.costSprintsOverride === undefined || p.costSprintsOverride === null ? null : p.costSprintsOverride,
           milestoneIdOverride:
             p.milestoneIdOverride === undefined || p.milestoneIdOverride === null ? null : p.milestoneIdOverride,
+          allowStabilizationDelivery:
+            p.allowStabilizationDelivery ??
+            stabilizationByFeatureId.get(p.featureId) ??
+            false,
         })),
       })
     }
