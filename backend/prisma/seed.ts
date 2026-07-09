@@ -106,7 +106,7 @@ async function ensureMilestonesAndReleases() {
 
 /**
  * Per-project Launch milestone due dates (calendar markers).
- * Baseline Launch work: In-app Notifications completes ~sprint 9 (~early May 2026); Subscription Management ~sprint 16.
+ * Baseline Launch work: In-app Notifications completes ~sprint 18 (Edelweiss stabilization window); Subscription Management ~sprint 16.
  * Edelweiss release (global) spans sprints 16–20 (~Aug–Oct 2026; train end ~1 Nov). We set one due before first Launch delivery, Payments at end of August (so Dahlia is the last train that meets it), and Analytics/Notifications after Edelweiss so that train still meets those dues.
  */
 async function seedLaunchMilestoneProjectDueDates() {
@@ -123,7 +123,7 @@ async function seedLaunchMilestoneProjectDueDates() {
   }
 
   const dueByProjectName: Record<string, string> = {
-    // Before baseline Launch feature completion (In-app ends ~sprint 9 → ~May 2026)
+    // Before earliest baseline Launch work completes (Subscription Management ends ~sprint 16)
     'User Management': '2026-04-08',
     // After Edelweiss train end (~1 Nov 2026) so Edelweiss still meets the due date
     Analytics: '2026-11-15',
@@ -348,9 +348,8 @@ async function main() {
     { featureId: features[6].id, squadId: squads[2].id, startSprint: 13 },
     { featureId: features[7].id, squadId: squads[5].id, startSprint: 0 },
     { featureId: features[8].id, squadId: squads[3].id, startSprint: 4 },
-    { featureId: features[9].id, squadId: squads[3].id, startSprint: 7 },
-    { featureId: features[10].id, squadId: squads[4].id, startSprint: 16, allowStabilizationDelivery: true },
-    { featureId: features[11].id, squadId: squads[2].id, startSprint: 17 },
+    { featureId: features[9].id, squadId: squads[4].id, startSprint: 16, allowStabilizationDelivery: true },
+    { featureId: features[10].id, squadId: squads[2].id, startSprint: 17 },
     { featureId: features[12].id, squadId: squads[3].id, startSprint: 10 },
     { featureId: features[13].id, squadId: squads[0].id, startSprint: 20 },
     { featureId: features[14].id, squadId: squads[5].id, startSprint: 24 },
