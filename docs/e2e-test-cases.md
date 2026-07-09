@@ -69,6 +69,8 @@ Playwright end-to-end test cases for the Roadmap Scenarios application.
 | C15 | **Milestone due dates toggle on** | 1. Fixed clock (2026), 2. Enable toggle | Seeded label (e.g. `User Management Launch`) and `milestone-due-date-line` visible at expected sprint center |
 | C16 | **Milestone due dates toggle off** | 1. Enable then disable toggle | Names row and lines hidden again |
 | C17 | **Late vs due highlighting changes between Baseline and Aggressive** | 1. Load Calendar on Baseline, 2. Enable milestone due dates, 3. Assert at least one red late feature card, 4. Switch to Aggressive | The red (late-vs-due) highlight on that feature disappears |
+| C18 | **Stabilization delivery highlight** | 1. Load Calendar on Baseline | `In-app Notifications` shows yellow signal chrome (`data-signal-severity="warning"`); `Stabilization control` does not |
+| C19 | **Maintenance capacity warning** | 1. Switch to Capacity Tight scenario on Calendar | `roadmap-signal-maintenance_capacity_shortfall` visible in quarter header |
 
 ---
 
@@ -81,6 +83,7 @@ Playwright end-to-end test cases for the Roadmap Scenarios application.
 | O3 | **Baseline label** | 1. Go to Overview | `baseline-label` shows "Baseline:" and the default scenario name |
 | O4 | **Approve button on overview** | 1. Go to Overview | `approve-scenario-btn` visible; disabled when the default scenario is selected |
 | O5 | **Quarter comparison** | 1. Select a non-default scenario, 2. View milestone cards | Earlier/later quarter badges vs default where placements differ |
+| O6 | **Behind-schedule group warning** | 1. Select Baseline on Overview | `overview-group-late-warning` and `roadmap-signal-late_vs_milestone_due` visible for late milestone bucket |
 
 ---
 

@@ -1,45 +1,65 @@
 import { useState } from 'react'
-import { ExclamationTriangleIcon } from '@heroicons/react/24/outline'
-import { ExclamationTriangleIcon as ExclamationTriangleSolidIcon } from '@heroicons/react/24/solid'
+import type { RoadmapSignal } from '@roadmap/shared'
+import RoadmapSignalIcon from '../common/RoadmapSignalIcon'
 
 export interface Warning {
-  type: 'maintenance' | 'capacity' | 'deadline' // Extensible for future warning types
+  type: 'maintenance' | 'capacity' | 'deadline' | 'stabilization'
   message: string
   detail: string
   canFix: boolean
   onFix?: () => void
+  signalId?: string
 }
 
-interface QuarterWarningProps {
+interface RoadmapSignalIndicatorProps {
   warnings: Warning[]
   isFixing?: boolean
-  /** 'warning' (default): amber outline triangle. 'critical': filled red triangle with a white mark. */
+  /** 'warning' (default): amber outline triangle. 'critical': filled red triangle. */
   variant?: 'warning' | 'critical'
 }
 
-export default function QuarterWarning({ warnings, isFixing, variant = 'warning' }: QuarterWarningProps) {
+export function roadmapSignalToWarning(signal: RoadmapSignal, onFix?: () => void): Warning {
+  const type =
+    signal.id === 'late_vs_milestone_due'
+      ? 'deadline'
+      : signal.id === 'stabilization_delivery'
+        ? 'stabilization'
+        : 'maintenance'
+  return {
+    type,
+    message: signal.message,
+    detail: signal.detail,
+    canFix: signal.canFix ?? false,
+    onFix,
+    signalId: signal.id,
+  }
+}
+
+export default function RoadmapSignalIndicator({
+  warnings,
+  isFixing,
+  variant = 'warning',
+}: RoadmapSignalIndicatorProps) {
   const [showTooltip, setShowTooltip] = useState(false)
 
   if (warnings.length === 0) return null
 
-  const Icon = variant === 'critical' ? ExclamationTriangleSolidIcon : ExclamationTriangleIcon
-  const iconColor = variant === 'critical' ? 'text-red-600' : 'text-amber-500'
+  const primarySignalId = warnings[0]?.signalId ?? warnings[0]?.type ?? 'warning'
 
   return (
-    <div 
+    <div
       className="relative inline-flex items-center ml-1"
+      data-testid={`roadmap-signal-${primarySignalId}`}
       onMouseEnter={() => setShowTooltip(true)}
       onMouseLeave={() => setShowTooltip(false)}
     >
-      <Icon className={`w-4 h-4 ${iconColor} cursor-help`} />
-      
-      {/* Tooltip */}
+      <RoadmapSignalIcon severity={variant} className="w-4 h-4 cursor-help" />
+
       {showTooltip && (
         <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50">
           <div className="bg-gray-900 text-white text-xs rounded-lg shadow-lg p-3 min-w-[200px] max-w-[280px]">
-            {/* Arrow */}
             <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-gray-900 rotate-45" />
-            
+
             <div className="space-y-2 relative">
               {warnings.map((warning, idx) => (
                 <div key={idx} className={idx > 0 ? 'border-t border-gray-700 pt-2' : ''}>
@@ -66,3 +86,6 @@ export default function QuarterWarning({ warnings, isFixing, variant = 'warning'
     </div>
   )
 }
+
+/** Backward-compatible alias */
+export { RoadmapSignalIndicator as QuarterWarning }

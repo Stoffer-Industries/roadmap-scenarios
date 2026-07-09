@@ -2,22 +2,22 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { useDraggable } from '@dnd-kit/core'
 import clsx from 'clsx'
+import { primaryRoadmapSignal, type RoadmapSignal } from '@roadmap/shared'
+import RoadmapSignalCardChrome, { getRoadmapSignalTabWidth } from '../common/RoadmapSignalCardChrome'
 import { MilestoneChip, ProjectChip } from '../common/ProjectMilestoneChips'
 import type { Feature, FeaturePlacement } from '../../types'
 import { effectiveFeatureCostSprints } from '../../utils/placementCost'
 
 // Mix a hex color with white to create a lighter, fully opaque version
 function mixColorWithWhite(hex: string, whiteMix: number): string {
-  // Parse hex color
   const r = parseInt(hex.slice(1, 3), 16)
   const g = parseInt(hex.slice(3, 5), 16)
   const b = parseInt(hex.slice(5, 7), 16)
-  
-  // Mix with white (255, 255, 255)
+
   const newR = Math.round(r + (255 - r) * whiteMix)
   const newG = Math.round(g + (255 - g) * whiteMix)
   const newB = Math.round(b + (255 - b) * whiteMix)
-  
+
   return `rgb(${newR}, ${newG}, ${newB})`
 }
 
@@ -25,29 +25,19 @@ interface FeatureBlockProps {
   feature: Feature
   placement?: FeaturePlacement
   isUnplaced?: boolean
-  /** In-layout draggable while it is the active drag: invisible so only DragOverlay shows (fixes double-ghost + scroll). */
   isHiddenDragSource?: boolean
-  /** Rendered inside DragOverlay only: full-opacity preview that follows the pointer. */
   isDragOverlay?: boolean
   zoomLevel?: 'month' | 'quarter'
-  /** When true, the default scenario is read-only — no drag. */
   dragDisabled?: boolean
-  /** Opens the same feature detail modal as List View (click without starting a drag). */
   onOpenDetail?: (feature: Feature) => void
-  /** Pixels per sprint (for edge drag resize). */
   sprintWidth?: number
   totalSprints?: number
-  /** Non-default scenario: drag the right edge to change size for this scenario. */
   onResizeCostChange?: (newCostSprints: number) => void
-  /** Live preview width while dragging the resize handle (parent layout). */
   onResizePreview?: (costSprints: number | null) => void
-  /** Called on pointer down (capture) so parent can align drop preview with grab point on the real tile. */
   onRegisterDragGrabOffset?: (offsetSprints: number) => void
-  /** Calendar: completion maps to a release train starting after the project+milestone due sprint. */
-  lateVsMilestoneDue?: boolean
+  signals?: RoadmapSignal[]
 }
 
-/** Abbreviate chips only when the whole meta row overflows (avoids flex-shrink false positives). */
 function useAbbreviateChipMetaRow(
   deps: (string | number | undefined)[],
   options?: {
@@ -62,7 +52,6 @@ function useAbbreviateChipMetaRow(
   const disabled = options?.disabled ?? false
 
   useLayoutEffect(() => {
-    // New row context (different chip content) starts from expanded state.
     setAbbreviateLevel(0)
   }, deps)
 
@@ -71,7 +60,6 @@ function useAbbreviateChipMetaRow(
     if (!row) return
 
     const update = () => {
-      // Freeze current state while temporarily disabled (e.g. active resize drag).
       if (disabled) return
 
       const container = options?.containerRef?.current ?? row.parentElement
@@ -79,10 +67,8 @@ function useAbbreviateChipMetaRow(
       const requiredWidth = row.scrollWidth
       const overflow = requiredWidth > availableWidth + 1
 
-      // One-way escalation to prevent flicker:
-      // 0 = none abbreviated, 1 = milestone only, 2 = milestone + project.
       if (!overflow) return
-      setAbbreviateLevel(current => (current < 2 ? ((current + 1) as 1 | 2) : current))
+      setAbbreviateLevel((current) => (current < 2 ? ((current + 1) as 1 | 2) : current))
     }
 
     const ro = new ResizeObserver(update)
@@ -107,24 +93,15 @@ function CalendarFeatureChipsRow({
   rightReservedPx?: number
   disableAbbreviation?: boolean
 }) {
-  const { rowRef, abbreviateLevel } = useAbbreviateChipMetaRow([
-    feature.project?.id,
-    feature.project?.name,
-    feature.milestone?.id,
-    feature.milestone?.name,
-  ], {
-    containerRef,
-    rightReservedPx,
-    disabled: disableAbbreviation,
-  })
+  const { rowRef, abbreviateLevel } = useAbbreviateChipMetaRow(
+    [feature.project?.id, feature.project?.name, feature.milestone?.id, feature.milestone?.name],
+    { containerRef, rightReservedPx, disabled: disableAbbreviation },
+  )
 
   if (!feature.project && !feature.milestone) return null
 
   return (
-    <div
-      ref={rowRef}
-      className="flex gap-1 flex-nowrap justify-start items-end min-w-0 mt-auto pt-0.5"
-    >
+    <div ref={rowRef} className="flex gap-1 flex-nowrap justify-start items-end min-w-0 mt-auto pt-0.5">
       {feature.project && (
         <ProjectChip
           name={feature.project.name}
@@ -144,13 +121,7 @@ function CalendarFeatureChipsRow({
   )
 }
 
-function UnplacedFeatureMetaRow({
-  feature,
-  projectColor,
-}: {
-  feature: Feature
-  projectColor: string
-}) {
+function UnplacedFeatureMetaRow({ feature, projectColor }: { feature: Feature; projectColor: string }) {
   const { rowRef, abbreviateLevel } = useAbbreviateChipMetaRow([
     feature.project?.id,
     feature.project?.name,
@@ -197,12 +168,11 @@ export default function FeatureBlock({
   onResizeCostChange,
   onResizePreview,
   onRegisterDragGrabOffset,
-  lateVsMilestoneDue = false,
+  signals = [],
 }: FeatureBlockProps) {
   const [resizeHandleActive, setResizeHandleActive] = useState(false)
   const { attributes, listeners, setNodeRef, transform } = useDraggable({
     id: feature.id,
-    /** Overlay is visual-only; the source node stays the active draggable. */
     disabled: dragDisabled || isDragOverlay,
   })
 
@@ -212,17 +182,16 @@ export default function FeatureBlock({
     onOpenDetail(feature)
   }
 
-  const style = transform
-    ? {
-        transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
-      }
-    : undefined
+  const style = transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined
 
   const projectColor = feature.project?.color || '#6b7280'
   const monthCardContentRef = useRef<HTMLDivElement>(null)
-  const lateTitleSuffix =
-    ' — Release train window (Overview grouping) ends after milestone due date'
-  const quarterTitle = `${feature.title}${feature.project ? ` (${feature.project.name})` : ''}${feature.milestone ? ` - ${feature.milestone.name}` : ''}${lateVsMilestoneDue ? lateTitleSuffix : ''}`
+  const primarySignal = primaryRoadmapSignal(signals)
+  const signalTooltip = primarySignal?.detail
+  const chromeSize = zoomLevel === 'quarter' || isUnplaced ? 'sm' : 'md'
+  const hasSignalOverlay = signals.length > 0
+  const signalTabWidth = getRoadmapSignalTabWidth(chromeSize)
+  const signalTitleReservePx = hasSignalOverlay ? signalTabWidth + 4 : 0
 
   const handleResizePointerDown = (e: React.PointerEvent) => {
     if (!placement || !onResizeCostChange || sprintWidth == null || totalSprints == null) return
@@ -240,7 +209,7 @@ export default function FeatureBlock({
     try {
       handleEl.setPointerCapture(e.pointerId)
     } catch {
-      /* ignore if capture unsupported */
+      /* ignore */
     }
 
     const onMove = (ev: PointerEvent) => {
@@ -279,42 +248,64 @@ export default function FeatureBlock({
     if ((e.target as HTMLElement).closest('[data-feature-resize-edge]')) return
 
     const rect = e.currentTarget.getBoundingClientRect()
-    const costSprints = placement
-      ? effectiveFeatureCostSprints(feature, placement)
-      : feature.costSprints
+    const costSprints = placement ? effectiveFeatureCostSprints(feature, placement) : feature.costSprints
     const offsetPx = Math.max(0, Math.min(rect.width, e.clientX - rect.left))
     const rawSprints = Math.round(offsetPx / sprintWidth)
     onRegisterDragGrabOffset(Math.max(0, Math.min(costSprints, rawSprints)))
   }
 
-  // Compact layout for unplaced sidebar
+  const cardShellClass = clsx(
+    'select-none overflow-hidden shadow-sm transition-shadow flex flex-col min-h-0',
+    isUnplaced ? 'rounded-lg bg-white' : zoomLevel === 'quarter' ? 'h-full rounded' : 'h-full rounded-lg',
+    dragDisabled ? 'cursor-default' : isUnplaced ? 'cursor-grab active:cursor-grabbing hover:shadow-md' : 'hover:shadow-md',
+    isHiddenDragSource && 'opacity-0',
+    isDragOverlay && 'shadow-lg ring-2 ring-black/10',
+    resizeHandleActive && 'ring-2 ring-inset ring-primary-500 z-20 shadow-md',
+  )
+
+  const cardShellStyle = {
+    ...style,
+    backgroundColor: isUnplaced ? undefined : mixColorWithWhite(projectColor, zoomLevel === 'quarter' ? 0.75 : 0.85),
+  }
+  const cardBodyBackground =
+    isUnplaced ? '#ffffff' : mixColorWithWhite(projectColor, zoomLevel === 'quarter' ? 0.75 : 0.85)
+
+  const dragSurfaceClass = clsx(
+    'flex flex-col flex-1 min-h-0 min-w-0',
+    !dragDisabled && !isUnplaced && (zoomLevel === 'quarter' ? 'cursor-grab active:cursor-grabbing' : 'cursor-grab active:cursor-grabbing'),
+    isUnplaced ? 'p-2 gap-1' : zoomLevel === 'quarter' ? 'px-1.5 py-1 justify-center' : 'p-2',
+  )
+
+  const titleClass = clsx(
+    'font-medium text-gray-900 break-words leading-snug shrink-0',
+    zoomLevel === 'quarter' ? 'text-[10px] leading-tight line-clamp-2' : 'text-sm line-clamp-2',
+  )
+  const titleStyle = signalTitleReservePx > 0 ? { paddingRight: signalTitleReservePx } : undefined
+
   if (isUnplaced) {
     return (
       <div
         ref={setNodeRef}
         data-testid="feature-card"
+        data-feature-title={feature.title}
         onPointerDownCapture={handlePointerDownCaptureMeasureGrab}
         {...listeners}
         {...attributes}
         onClick={handleOpenDetailClick}
-        className={clsx(
-          'rounded-lg select-none overflow-hidden border-l-4 shadow-sm transition-shadow bg-white',
-          dragDisabled ? 'cursor-default' : 'cursor-grab active:cursor-grabbing hover:shadow-md',
-          isHiddenDragSource && 'opacity-0',
-          isDragOverlay && 'shadow-lg ring-2 ring-black/10',
-          lateVsMilestoneDue && 'ring-2 ring-red-600 bg-red-200 border-l-red-600'
-        )}
-        style={{
-          ...style,
-          borderLeftColor: lateVsMilestoneDue ? undefined : projectColor,
-        }}
-        title={lateVsMilestoneDue ? `${feature.title}${lateTitleSuffix}` : undefined}
+        className={clsx(cardShellClass, 'relative')}
+        style={cardShellStyle}
+        title={signalTooltip}
       >
-        <div className="p-2 flex flex-col gap-1 min-h-0 min-w-0">
-          <div
-            className="text-sm font-medium text-gray-900 line-clamp-2 break-words leading-snug"
-            title={feature.title}
-          >
+        {signals.length > 0 && (
+          <RoadmapSignalCardChrome
+            signals={signals}
+            variant="feature"
+            size={chromeSize}
+            backgroundColor={cardBodyBackground}
+          />
+        )}
+        <div className={dragSurfaceClass}>
+          <div className="text-sm font-medium text-gray-900 line-clamp-2 break-words leading-snug shrink-0" style={titleStyle} title={feature.title}>
             {feature.title}
           </div>
           <UnplacedFeatureMetaRow feature={feature} projectColor={projectColor} />
@@ -323,109 +314,58 @@ export default function FeatureBlock({
     )
   }
 
-  // Quarter zoom - compact view with text wrapping
-  if (zoomLevel === 'quarter') {
-    return (
-      <div
-        ref={setNodeRef}
-        data-testid="feature-card"
-        onPointerDownCapture={handlePointerDownCaptureMeasureGrab}
-        className={clsx(
-          'h-full rounded select-none overflow-hidden border-l-4 shadow-sm transition-shadow relative',
-          dragDisabled ? 'cursor-default' : 'hover:shadow-md',
-          isHiddenDragSource && 'opacity-0',
-          isDragOverlay && 'shadow-lg ring-2 ring-black/10',
-          resizeHandleActive && 'ring-2 ring-inset ring-primary-500 z-20 shadow-md',
-          lateVsMilestoneDue && 'ring-2 ring-red-600 z-[5]'
-        )}
-        style={{
-          ...style,
-          borderLeftColor: lateVsMilestoneDue ? '#dc2626' : projectColor,
-          backgroundColor: lateVsMilestoneDue ? '#fca5a5' : mixColorWithWhite(projectColor, 0.75),
-        }}
-        title={quarterTitle}
-      >
-        <div
-          className={clsx(
-            'h-full flex items-center px-1.5 py-1 overflow-hidden',
-            dragDisabled ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
-          )}
-          {...listeners}
-          {...attributes}
-          onClick={handleOpenDetailClick}
-        >
-          <span className="text-[10px] font-medium text-gray-800 leading-tight line-clamp-2 break-words">
-            {feature.title}
-          </span>
-        </div>
-        {resizeActive && (
-          <div
-            data-feature-resize-edge
-            className="absolute top-0 right-0 bottom-0 w-2 cursor-ew-resize z-10 hover:bg-black/10"
-            onPointerDown={handleResizePointerDown}
-            title="Drag to resize (this scenario)"
-          />
-        )}
-      </div>
-    )
-  }
-
-  // Month zoom - full layout for calendar
   return (
     <div
       ref={setNodeRef}
       data-testid="feature-card"
+      data-feature-title={feature.title}
       onPointerDownCapture={handlePointerDownCaptureMeasureGrab}
-      className={clsx(
-        'h-full rounded-lg select-none overflow-hidden border-l-4 shadow-sm transition-shadow relative',
-        dragDisabled ? 'cursor-default' : 'hover:shadow-md',
-        isHiddenDragSource && 'opacity-0',
-        isDragOverlay && 'shadow-lg ring-2 ring-black/10',
-        resizeHandleActive && 'ring-2 ring-inset ring-primary-500 z-20 shadow-md',
-        lateVsMilestoneDue && 'ring-2 ring-red-600 z-[5]'
-      )}
-      style={{
-        ...style,
-        borderLeftColor: lateVsMilestoneDue ? '#dc2626' : projectColor,
-        backgroundColor: lateVsMilestoneDue ? '#fca5a5' : mixColorWithWhite(projectColor, 0.85),
-      }}
-      title={
-        lateVsMilestoneDue
-          ? `${feature.title}${feature.project ? ` (${feature.project.name})` : ''}${feature.milestone ? ` — ${feature.milestone.name}` : ''}${lateTitleSuffix}`
-          : undefined
-      }
+      className={clsx(cardShellClass, 'relative')}
+      style={cardShellStyle}
+      title={signalTooltip ?? undefined}
     >
+      {signals.length > 0 && (
+        <RoadmapSignalCardChrome
+          signals={signals}
+          variant="feature"
+          size={chromeSize}
+          backgroundColor={cardBodyBackground}
+        />
+      )}
       <div
         ref={monthCardContentRef}
-        className={clsx(
-          'flex flex-col h-full p-2 min-h-0 min-w-0',
-          dragDisabled ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
-        )}
+        className={dragSurfaceClass}
         {...listeners}
         {...attributes}
         onClick={handleOpenDetailClick}
       >
-        <div className="flex-1 min-h-0 flex flex-col justify-start">
-          <div
-            className="text-sm font-medium text-gray-900 line-clamp-2 break-words leading-snug"
-            title={feature.title}
-          >
+        {zoomLevel === 'quarter' ? (
+          <span className={titleClass} style={titleStyle}>
             {feature.title}
-          </div>
-        </div>
-
-        <CalendarFeatureChipsRow
-          feature={feature}
-          projectColor={projectColor}
-          containerRef={monthCardContentRef}
-          rightReservedPx={resizeHandleActive ? 8 : 0}
-          disableAbbreviation={resizeHandleActive}
-        />
+          </span>
+        ) : (
+          <>
+            <div className={titleClass} style={titleStyle} title={feature.title}>
+              {feature.title}
+            </div>
+            <CalendarFeatureChipsRow
+              feature={feature}
+              projectColor={projectColor}
+              containerRef={monthCardContentRef}
+              rightReservedPx={resizeHandleActive ? 8 : 0}
+              disableAbbreviation={resizeHandleActive}
+            />
+          </>
+        )}
       </div>
+
       {resizeActive && (
         <div
           data-feature-resize-edge
-          className="absolute top-0 right-0 bottom-0 w-2 cursor-ew-resize z-10 hover:bg-black/10 rounded-r-lg"
+          className={clsx(
+            'absolute top-0 right-0 bottom-0 w-2 cursor-ew-resize z-10 hover:bg-black/10',
+            zoomLevel !== 'quarter' && 'rounded-r-lg',
+          )}
           onPointerDown={handleResizePointerDown}
           title="Drag to resize (this scenario)"
         />

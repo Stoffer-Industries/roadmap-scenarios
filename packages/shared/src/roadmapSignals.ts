@@ -1,0 +1,274 @@
+import {
+  effectiveFeatureCostSprints,
+  effectiveFeatureMilestoneId,
+  type FeatureCostLike,
+  type FeatureMilestoneLike,
+  type PlacementCostLike,
+  type PlacementMilestoneLike,
+  type ScenarioFeatureMilestoneLike,
+} from './placementEffective.js'
+import { formatReleaseEndDate, SPRINTS_PER_QUARTER } from './sprintCalendar.js'
+import {
+  featureCompletionEndSprint,
+  findDeliveryReleaseForFeatureCompletionSprint,
+  isFeatureCompletingInStabilizationWindow,
+  isReleaseTrainEndAfterDueDate,
+  maxGroupCompletionEndSprint,
+  type FeatureDeliveryLike,
+  type ReleaseWindowLike,
+} from './roadmapDelivery.js'
+
+export type RoadmapSignalId =
+  | 'late_vs_milestone_due'
+  | 'maintenance_capacity_shortfall'
+  | 'stabilization_delivery'
+
+export type RoadmapSignalScope = 'feature' | 'milestone_group' | 'quarter'
+
+export type RoadmapSignalSeverity = 'warning' | 'critical'
+
+/** Border / chrome fill colors for roadmap signal tiers. */
+export const ROADMAP_SIGNAL_COLORS: Record<RoadmapSignalSeverity, string> = {
+  critical: '#ef4444',
+  warning: '#facc15',
+}
+
+export interface RoadmapSignal {
+  id: RoadmapSignalId
+  scope: RoadmapSignalScope
+  targetKey: string
+  severity: RoadmapSignalSeverity
+  message: string
+  detail: string
+  canFix?: boolean
+}
+
+export interface FeatureForRoadmapSignals extends FeatureCostLike, FeatureMilestoneLike, FeatureDeliveryLike {
+  id: string
+  title?: string
+  projectId?: string | null
+}
+
+export interface PlacementForRoadmapSignals extends PlacementCostLike, PlacementMilestoneLike {
+  featureId: string
+  startSprint: number
+}
+
+export interface RoadmapSignalContext {
+  features: FeatureForRoadmapSignals[]
+  placements: PlacementForRoadmapSignals[]
+  releases: ReleaseWindowLike[]
+  dueDateByProjectMilestone: Record<string, string>
+  scenarioFeatureMilestoneOverrides?: Record<string, ScenarioFeatureMilestoneLike>
+  hiddenProjectIds?: Set<string>
+  maintenanceSprintsPerQuarter?: number
+  squadCount?: number
+  totalTimelineSprints?: number
+  anchorYear?: number
+}
+
+function buildPlacementMap(
+  placements: PlacementForRoadmapSignals[],
+): Map<string, PlacementForRoadmapSignals> {
+  return new Map(placements.map((p) => [p.featureId, p]))
+}
+
+function evaluateLateVsDueSignals(ctx: RoadmapSignalContext): RoadmapSignal[] {
+  const signals: RoadmapSignal[] = []
+  const hidden = ctx.hiddenProjectIds ?? new Set<string>()
+  const sortedReleases = [...ctx.releases].sort((a, b) => a.startSprint - b.startSprint)
+  const placementMap = buildPlacementMap(ctx.placements)
+  const overrideMap = ctx.scenarioFeatureMilestoneOverrides ?? {}
+
+  const bucketFeatures = new Map<string, FeatureForRoadmapSignals[]>()
+  for (const feature of ctx.features) {
+    if (!feature.projectId || hidden.has(feature.projectId)) continue
+    const placement = placementMap.get(feature.id)
+    if (!placement) continue
+    const effMid = effectiveFeatureMilestoneId(feature, placement, overrideMap[feature.id])
+    if (!effMid) continue
+    const key = `${feature.projectId}:${effMid}`
+    const list = bucketFeatures.get(key) ?? []
+    if (!list.some((f) => f.id === feature.id)) list.push(feature)
+    bucketFeatures.set(key, list)
+  }
+
+  for (const [projectMilestoneKey, groupFeatures] of bucketFeatures) {
+    const dueDate = ctx.dueDateByProjectMilestone[projectMilestoneKey]
+    if (!dueDate) continue
+
+    const latestEnd = maxGroupCompletionEndSprint(groupFeatures, placementMap)
+    if (latestEnd === null) continue
+
+    const release = findDeliveryReleaseForFeatureCompletionSprint({}, latestEnd, sortedReleases)
+    if (!release) continue
+
+    if (!isReleaseTrainEndAfterDueDate(release.endSprint, dueDate, ctx.anchorYear)) continue
+
+    const first = groupFeatures[0]
+    const firstPlacement = first ? placementMap.get(first.id) : undefined
+    const effMid = first
+      ? effectiveFeatureMilestoneId(first, firstPlacement, overrideMap[first.id])
+      : null
+    const groupKey = `${effMid ?? 'no-milestone'}:${first?.projectId ?? 'null'}`
+    const endDateLabel = formatReleaseEndDate(release.endSprint, ctx.anchorYear)
+
+    signals.push({
+      id: 'late_vs_milestone_due',
+      scope: 'milestone_group',
+      targetKey: groupKey,
+      severity: 'critical',
+      message: 'Behind schedule',
+      detail: `Projected delivery (${endDateLabel}) is after the milestone due date (${dueDate}).`,
+    })
+
+    for (const f of groupFeatures) {
+      signals.push({
+        id: 'late_vs_milestone_due',
+        scope: 'feature',
+        targetKey: f.id,
+        severity: 'critical',
+        message: 'Behind schedule',
+        detail: `Release train window ends after the milestone due date (${dueDate}).`,
+      })
+    }
+  }
+
+  return signals
+}
+
+function evaluateStabilizationSignals(ctx: RoadmapSignalContext): RoadmapSignal[] {
+  const signals: RoadmapSignal[] = []
+  const hidden = ctx.hiddenProjectIds ?? new Set<string>()
+  const sortedReleases = [...ctx.releases].sort((a, b) => a.startSprint - b.startSprint)
+  const placementMap = buildPlacementMap(ctx.placements)
+
+  for (const feature of ctx.features) {
+    if (!feature.allowStabilizationDelivery) continue
+    if (feature.projectId && hidden.has(feature.projectId)) continue
+
+    const placement = placementMap.get(feature.id)
+    if (!placement) continue
+
+    const endSprint = featureCompletionEndSprint(feature, placement)
+    const release = findDeliveryReleaseForFeatureCompletionSprint(feature, endSprint, sortedReleases)
+    if (!release) continue
+
+    if (!isFeatureCompletingInStabilizationWindow(feature, endSprint, release)) continue
+
+    signals.push({
+      id: 'stabilization_delivery',
+      scope: 'feature',
+      targetKey: feature.id,
+      severity: 'warning',
+      message: 'Stabilization delivery',
+      detail: `${feature.title ?? 'Feature'} completes during the stabilization window and will ship on this release.`,
+    })
+  }
+
+  return signals
+}
+
+function evaluateMaintenanceSignals(ctx: RoadmapSignalContext): RoadmapSignal[] {
+  const signals: RoadmapSignal[] = []
+  const required = ctx.maintenanceSprintsPerQuarter ?? 0
+  const squadCount = ctx.squadCount ?? 0
+  if (required <= 0 || squadCount <= 0) return signals
+
+  const totalSprints = ctx.totalTimelineSprints ?? SPRINTS_PER_QUARTER * 4
+  const numQuarters = Math.ceil(totalSprints / SPRINTS_PER_QUARTER)
+  const totalSquadSprintsPerQuarter = SPRINTS_PER_QUARTER * squadCount
+  const featureById = new Map(ctx.features.map((f) => [f.id, f]))
+
+  for (let q = 0; q < numQuarters; q++) {
+    const quarterStartSprint = q * SPRINTS_PER_QUARTER
+    const quarterEndSprint = quarterStartSprint + SPRINTS_PER_QUARTER
+    let usedSprintSlots = 0
+
+    for (const placement of ctx.placements) {
+      const feature = featureById.get(placement.featureId)
+      if (!feature) continue
+      const featureStart = placement.startSprint
+      const featureEnd = featureStart + effectiveFeatureCostSprints(feature, placement)
+      const overlapStart = Math.max(featureStart, quarterStartSprint)
+      const overlapEnd = Math.min(featureEnd, quarterEndSprint)
+      if (overlapEnd > overlapStart) {
+        usedSprintSlots += overlapEnd - overlapStart
+      }
+    }
+
+    const availableMaintenance = totalSquadSprintsPerQuarter - usedSprintSlots
+    if (availableMaintenance < required) {
+      signals.push({
+        id: 'maintenance_capacity_shortfall',
+        scope: 'quarter',
+        targetKey: String(q),
+        severity: 'warning',
+        message: `Only ${availableMaintenance}/${required} maintenance sprints`,
+        detail: `This quarter needs ${required - availableMaintenance} more free sprint slots for maintenance.`,
+        canFix: true,
+      })
+    }
+  }
+
+  return signals
+}
+
+export function evaluateRoadmapSignals(ctx: RoadmapSignalContext): RoadmapSignal[] {
+  return [
+    ...evaluateLateVsDueSignals(ctx),
+    ...evaluateStabilizationSignals(ctx),
+    ...evaluateMaintenanceSignals(ctx),
+  ]
+}
+
+export function indexFeatureSignals(signals: RoadmapSignal[]): Map<string, RoadmapSignal[]> {
+  const map = new Map<string, RoadmapSignal[]>()
+  for (const signal of signals) {
+    if (signal.scope !== 'feature') continue
+    const list = map.get(signal.targetKey) ?? []
+    list.push(signal)
+    map.set(signal.targetKey, list)
+  }
+  return map
+}
+
+export function indexMilestoneGroupSignals(signals: RoadmapSignal[]): Map<string, RoadmapSignal[]> {
+  const map = new Map<string, RoadmapSignal[]>()
+  for (const signal of signals) {
+    if (signal.scope !== 'milestone_group') continue
+    const list = map.get(signal.targetKey) ?? []
+    list.push(signal)
+    map.set(signal.targetKey, list)
+  }
+  return map
+}
+
+export function indexQuarterSignals(signals: RoadmapSignal[]): Map<number, RoadmapSignal[]> {
+  const map = new Map<number, RoadmapSignal[]>()
+  for (const signal of signals) {
+    if (signal.scope !== 'quarter') continue
+    const q = Number.parseInt(signal.targetKey, 10)
+    if (!Number.isFinite(q)) continue
+    const list = map.get(q) ?? []
+    list.push(signal)
+    map.set(q, list)
+  }
+  return map
+}
+
+export function hasCriticalFeatureSignal(signals: RoadmapSignal[]): boolean {
+  return signals.some((s) => s.severity === 'critical')
+}
+
+export function hasStabilizationFeatureSignal(signals: RoadmapSignal[]): boolean {
+  return signals.some((s) => s.id === 'stabilization_delivery')
+}
+
+/** Highest-priority signal for card chrome (critical before warning). */
+export function primaryRoadmapSignal(signals: RoadmapSignal[]): RoadmapSignal | null {
+  if (signals.length === 0) return null
+  const critical = signals.find((s) => s.severity === 'critical')
+  if (critical) return critical
+  return signals[0] ?? null
+}

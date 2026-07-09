@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect, useRef, useLayoutEffect, useCallback } fr
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { subMonths } from 'date-fns'
 import { sprintIndexForDate } from '@roadmap/shared'
+import { useRoadmapSignals } from '../../hooks/useRoadmapSignals'
 import {
   DndContext,
   DragOverlay,
@@ -22,11 +23,6 @@ import { useAppStore } from '../../store'
 import { PLACEMENT_NO_MILESTONE_SENTINEL } from '../../constants/placementMilestone'
 import type { FeaturePlacement, Feature, Milestone } from '../../types'
 import { effectiveFeatureCostSprints, effectiveFeatureMilestoneId } from '../../utils/placementCost'
-import {
-  findDeliveryReleaseForCompletionSprint,
-  releaseTrainLastCalendarDay,
-} from '../../utils/calendarDeliveryRelease'
-import { maxGroupCompletionEndSprint } from '../../utils/overviewReleaseMilestoneGroups'
 import SquadLane from './SquadLane'
 import FeatureBlock from './FeatureBlock'
 import TimelineHeader from './TimelineHeader'
@@ -426,60 +422,50 @@ export default function CalendarView() {
     [totalSprints],
   )
 
-  /**
-   * Same bundling as Quarterly Overview: release from `maxGroupCompletionEndSprint` + train boundaries.
-   * Lateness compares the train’s **last calendar day** (same as Overview’s release end date in parentheses)
-   * to the milestone **due date**, not release.startSprint vs due sprint (Payments Aug 31 vs Edelweiss start at 16).
-   */
-  const lateDeliveryFeatureIds = useMemo(() => {
-    const ids = new Set<string>()
-    const dueDateByProjectMilestone = new Map<string, string>()
+  const roadmapSignalContext = useMemo(() => {
+    if (!currentScenario) return null
+
+    const dueDateByProjectMilestone: Record<string, string> = {}
     calendarMilestoneDueDates
-      .filter(row => row.projectId && !hiddenProjectIds.has(row.projectId))
-      .forEach(row => {
-        dueDateByProjectMilestone.set(`${row.projectId}:${row.milestoneId}`, row.dueDate)
+      .filter((row) => row.projectId && !hiddenProjectIds.has(row.projectId))
+      .forEach((row) => {
+        dueDateByProjectMilestone[`${row.projectId}:${row.milestoneId}`] = row.dueDate
       })
-    const sortedReleases = [...calendarReleases].sort((a, b) => a.startSprint - b.startSprint)
-    const anchor = new Date()
 
-    const bucketFeatures = new Map<string, Feature[]>()
-    placements.forEach(placement => {
-      const feature = placement.feature ?? features.find(f => f.id === placement.featureId)
-      if (!feature?.projectId) return
-      if (hiddenProjectIds.has(feature.projectId)) return
-      const scenarioOverride = scenarioFeatureMilestoneOverrideByFeatureId.get(feature.id)
-      const effMid = effectiveFeatureMilestoneId(feature, placement, scenarioOverride)
-      if (!effMid) return
-      const key = `${feature.projectId}:${effMid}`
-      const list = bucketFeatures.get(key)
-      if (list?.some(f => f.id === feature.id)) return
-      if (list) list.push(feature)
-      else bucketFeatures.set(key, [feature])
+    const scenarioFeatureMilestoneOverrides: Record<string, { milestoneIdOverride: string }> = {}
+    scenarioFeatureMilestoneOverrideByFeatureId.forEach((value, key) => {
+      scenarioFeatureMilestoneOverrides[key] = value
     })
 
-    bucketFeatures.forEach((groupFeatures, key) => {
-      const dueDateStr = dueDateByProjectMilestone.get(key)
-      if (!dueDateStr) return
-      const latestEnd = maxGroupCompletionEndSprint(groupFeatures, placementMap)
-      if (latestEnd === null) return
-      const release = findDeliveryReleaseForCompletionSprint(latestEnd, sortedReleases)
-      if (!release) return
-      const dueMs = new Date(`${dueDateStr}T12:00:00.000Z`).getTime()
-      const trainEndMs = releaseTrainLastCalendarDay(release.endSprint, anchor).getTime()
-      if (trainEndMs > dueMs) {
-        groupFeatures.forEach(f => ids.add(String(f.id)))
-      }
-    })
-    return ids
+    return {
+      features,
+      placements: placements.map((p) => ({
+        featureId: p.featureId,
+        startSprint: p.startSprint,
+        costSprintsOverride: p.costSprintsOverride,
+        milestoneIdOverride: p.milestoneIdOverride,
+      })),
+      releases: calendarReleases,
+      dueDateByProjectMilestone,
+      scenarioFeatureMilestoneOverrides,
+      hiddenProjectIds,
+      maintenanceSprintsPerQuarter: currentScenario.maintenanceSprintsPerQuarter,
+      squadCount: squads.length,
+      totalTimelineSprints: totalSprints,
+    }
   }, [
-    placements,
+    currentScenario,
     features,
-    placementMap,
-    calendarMilestoneDueDates,
+    placements,
     calendarReleases,
+    calendarMilestoneDueDates,
     hiddenProjectIds,
     scenarioFeatureMilestoneOverrideByFeatureId,
+    squads.length,
+    totalSprints,
   ])
+
+  const { featureSignals, quarterSignals } = useRoadmapSignals(roadmapSignalContext)
 
   const milestoneDueDateLines = useMemo(() => {
     const filtered = calendarMilestoneDueDates.filter(
@@ -917,6 +903,7 @@ export default function CalendarView() {
                 scenario={currentScenario}
                 onFixMaintenance={selectedScenarioIsDefault ? undefined : handleFixMaintenance}
                 isFixing={isFixingMaintenance}
+                quarterSignals={quarterSignals}
                 showMilestoneDueDates={showMilestoneDueDates}
                 milestoneDueDateLayout={milestoneDueDateLayout.items}
                 milestoneDueDateRowCount={milestoneDueDateLayout.rowCount}
@@ -944,7 +931,7 @@ export default function CalendarView() {
                   squad={squad}
                   placements={featuresBySquad.get(squad.id) || []}
                   hiddenProjectIds={hiddenProjectIds}
-                  lateDeliveryFeatureIds={lateDeliveryFeatureIds}
+                  featureSignals={featureSignals}
                   totalSprints={totalSprints}
                   sprintWidth={sprintWidth}
                   laneHeight={LANE_HEIGHT}
@@ -984,7 +971,7 @@ export default function CalendarView() {
                   feature={activeFeature}
                   isDragOverlay
                   zoomLevel={zoomLevel}
-                  lateVsMilestoneDue={lateDeliveryFeatureIds.has(String(activeFeature.id))}
+                  signals={featureSignals.get(String(activeFeature.id)) ?? []}
                 />
               </div>
             )}

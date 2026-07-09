@@ -25,6 +25,7 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
     projectId: '',
     milestoneId: '',
     costSprints: 1,
+    allowStabilizationDelivery: false,
   })
   const [costTouched, setCostTouched] = useState(false)
   const [milestoneTouched, setMilestoneTouched] = useState(false)
@@ -77,6 +78,7 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
         projectId: feature.projectId || '',
         milestoneId: feature.milestoneId || '',
         costSprints: feature.costSprints,
+        allowStabilizationDelivery: feature.allowStabilizationDelivery,
       })
       setCostInput(String(feature.costSprints))
     } else {
@@ -86,6 +88,7 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
         projectId: '',
         milestoneId: '',
         costSprints: 1,
+        allowStabilizationDelivery: false,
       })
       setCostInput('1')
     }
@@ -147,6 +150,7 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
         projectId: formData.projectId || null,
         ...(includeMilestone ? { milestoneId: formData.milestoneId || null } : {}),
         ...(includeCost ? { costSprints: parsedCost } : {}),
+        allowStabilizationDelivery: formData.allowStabilizationDelivery,
         ...(isEditing && currentScenarioId ? { scenarioId: currentScenarioId } : {}),
       }
       updateMutation.mutate({ id: feature.id, data })
@@ -158,6 +162,7 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
         projectId: formData.projectId || undefined,
         milestoneId: canSetMilestoneOnCreate ? formData.milestoneId || undefined : undefined,
         costSprints: parsedCost,
+        allowStabilizationDelivery: formData.allowStabilizationDelivery,
         ...(currentScenarioId ? { scenarioId: currentScenarioId } : {}),
       }
       createMutation.mutate(data)
@@ -310,6 +315,28 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
                         1 sprint = 2 weeks. This determines the feature size on the calendar.
                       </p>
                     )}
+                  </div>
+
+                  <div className="flex items-start gap-2">
+                    <input
+                      id="allow-stabilization-delivery"
+                      type="checkbox"
+                      data-testid="feature-allow-stabilization-delivery"
+                      checked={formData.allowStabilizationDelivery}
+                      onChange={(e) =>
+                        setFormData({ ...formData, allowStabilizationDelivery: e.target.checked })
+                      }
+                      className="mt-1 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                    />
+                    <div>
+                      <label htmlFor="allow-stabilization-delivery" className="block text-sm font-medium text-gray-700">
+                        Allow completion during stabilization
+                      </label>
+                      <p className="mt-0.5 text-xs text-gray-500">
+                        Feature may finish after the release start sprint and still ship on that release. Shown as a
+                        roadmap risk when scheduled in the stabilization window.
+                      </p>
+                    </div>
                   </div>
 
                   <div className="flex justify-end gap-2 pt-4">

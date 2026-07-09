@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useDroppable } from '@dnd-kit/core'
+import type { RoadmapSignal } from '@roadmap/shared'
 import { SPRINTS_PER_QUARTER } from '../../utils/featureQuarterDiff'
 import type { Squad, FeaturePlacement, Feature } from '../../types'
 import { effectiveFeatureCostSprints } from '../../utils/placementCost'
@@ -12,8 +13,8 @@ interface SquadLaneProps {
   squad: Squad
   placements: (FeaturePlacement & { feature: Feature })[]
   hiddenProjectIds?: Set<string>
-  /** Placed features whose delivery release start is after the project+milestone due sprint. */
-  lateDeliveryFeatureIds?: Set<string>
+  /** Computed roadmap signals keyed by feature id. */
+  featureSignals?: Map<string, RoadmapSignal[]>
   totalSprints: number
   sprintWidth: number
   laneHeight: number
@@ -38,7 +39,7 @@ export default function SquadLane({
   squad, 
   placements, 
   hiddenProjectIds = new Set<string>(),
-  lateDeliveryFeatureIds,
+  featureSignals,
   totalSprints, 
   sprintWidth, 
   laneHeight, 
@@ -182,9 +183,7 @@ export default function SquadLane({
                 feature={placement.feature}
                 placement={placement}
                 zoomLevel={zoomLevel}
-                lateVsMilestoneDue={
-                  lateDeliveryFeatureIds?.has(String(placement.feature.id)) ?? false
-                }
+                signals={featureSignals?.get(String(placement.feature.id)) ?? []}
                 isHiddenDragSource={Boolean(
                   activeFeature && String(activeFeature.id) === String(placement.feature.id),
                 )}
