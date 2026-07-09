@@ -90,6 +90,7 @@ Compare scenarios and see which features land in each quarter.
 
 **Capabilities:**
 - View features organized by project and milestone (for placed features, milestone membership uses the **effective** milestone for the selected scenario, including per-placement `milestoneIdOverride`)
+- Each placed feature (and each milestone group) appears under **one** release column only: the **earliest** release it can deliver on, using the same stabilization-aware delivery mapping as the calendar (features with **Allow completion during stabilization** may count toward that release’s stabilization window)
 - Quarter-by-quarter breakdown (Q1-Q4)
 - Each release name is followed by its **end date** in grey italic, formatted as `(d MMM yy)` with spaces (aligned with the Calendar View timeline: 2 sprints per calendar month from 1 January of the current year; exclusive end sprint maps to early or mid-month)
 - Visual indicators showing feature timing relative to baseline
