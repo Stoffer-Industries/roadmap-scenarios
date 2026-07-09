@@ -1,5 +1,9 @@
 import type { Feature, FeaturePlacement, Milestone, Project, Release } from '../types'
-import { featureCompletionCutoffSprint, maxGroupCompletionEndSprint as sharedMaxGroupCompletionEndSprint } from '@roadmap/shared'
+import {
+  featureCompletionCutoffSprint,
+  findDeliveryReleaseForFeatureCompletionSprint,
+  maxGroupCompletionEndSprint as sharedMaxGroupCompletionEndSprint,
+} from '@roadmap/shared'
 import { PLACEMENT_NO_MILESTONE_SENTINEL } from '../constants/placementMilestone'
 import { effectiveFeatureCostSprints, effectiveFeatureMilestoneId } from './placementCost'
 
@@ -22,6 +26,15 @@ export function maxGroupCompletionEndSprint(
   placementMap: Map<string, FeaturePlacement>
 ): number | null {
   return sharedMaxGroupCompletionEndSprint(groupFeatures, placementMap)
+}
+
+function featureEndSprint(feature: Feature, placement: FeaturePlacement): number {
+  return placement.startSprint + effectiveFeatureCostSprints(feature, placement)
+}
+
+function isSameRelease(a: Release, b: Release): boolean {
+  if (a.id != null && b.id != null) return a.id === b.id
+  return a.startSprint === b.startSprint && a.endSprint === b.endSprint
 }
 
 /**
@@ -82,19 +95,15 @@ export function computeMilestoneGroupsForRelease(
         const placement = placementMap.get(feature.id)
         if (!placement) continue
 
-        const featureEndSprint =
-          placement.startSprint + effectiveFeatureCostSprints(feature, placement)
-        if (featureEndSprint > featureCompletionCutoffSprint(feature, release)) continue
+        const endSprint = featureEndSprint(feature, placement)
+        const deliveryRelease = findDeliveryReleaseForFeatureCompletionSprint(
+          feature,
+          endSprint,
+          sortedReleases,
+        )
+        if (!deliveryRelease || !isSameRelease(deliveryRelease as Release, release)) continue
 
-        const previousRelease = sortedReleases
-          .filter(r => r.startSprint < release.startSprint)
-          .sort((a, b) => b.startSprint - a.startSprint)[0]
-
-        const previousReleaseStart = previousRelease?.startSprint ?? 0
-
-        if (featureEndSprint > previousReleaseStart) {
-          releaseFeatures.push(feature)
-        }
+        releaseFeatures.push(feature)
       }
 
       if (releaseFeatures.length > 0) {
@@ -132,6 +141,24 @@ export function computeMilestoneGroupsForRelease(
       }
 
       if (allCompleted && latestEndSprint > 0) {
+        const slowestFeature = groupFeatures.reduce((slowest, feature) => {
+          const placement = placementMap.get(feature.id)
+          if (!placement) return slowest
+          const end = featureEndSprint(feature, placement)
+          if (!slowest) return feature
+          const slowestPlacement = placementMap.get(slowest.id)!
+          return end > featureEndSprint(slowest, slowestPlacement) ? feature : slowest
+        }, null as Feature | null)
+
+        if (!slowestFeature) return
+
+        const deliveryRelease = findDeliveryReleaseForFeatureCompletionSprint(
+          slowestFeature,
+          latestEndSprint,
+          sortedReleases,
+        )
+        if (!deliveryRelease || !isSameRelease(deliveryRelease as Release, release)) return
+
         const previousRelease = sortedReleases
           .filter(r => r.startSprint < release.startSprint)
           .sort((a, b) => b.startSprint - a.startSprint)[0]
