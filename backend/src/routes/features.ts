@@ -183,6 +183,12 @@ router.patch('/:id', async (req: Request, res: Response) => {
               'Milestone for placed features on the baseline cannot be edited here. Switch to a branch scenario to set a per-scenario milestone.',
           })
         }
+        if (allowStabilizationDelivery !== undefined) {
+          return res.status(400).json({
+            message:
+              'Stabilization delivery for placed features on the baseline cannot be edited here. Switch to a branch scenario to set a per-scenario flag.',
+          })
+        }
       }
     }
 
