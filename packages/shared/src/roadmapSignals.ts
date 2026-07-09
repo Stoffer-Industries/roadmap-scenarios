@@ -156,13 +156,15 @@ function evaluateStabilizationSignals(ctx: RoadmapSignalContext): RoadmapSignal[
 
     if (!isFeatureCompletingInStabilizationWindow(feature, endSprint, release)) continue
 
+    const releaseName = release.name?.trim() || 'this release'
+
     signals.push({
       id: 'stabilization_delivery',
       scope: 'feature',
       targetKey: feature.id,
       severity: 'warning',
-      message: 'Stabilization delivery',
-      detail: `${feature.title ?? 'Feature'} completes during the stabilization window and will ship on this release.`,
+      message: 'Delivery after feature freeze',
+      detail: `${feature.title ?? 'Feature'} being completed during the stabilization of ${releaseName}.`,
     })
   }
 

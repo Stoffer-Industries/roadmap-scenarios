@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import type { RoadmapSignal } from '@roadmap/shared'
+import RoadmapSignalHoverTooltip from '../common/RoadmapSignalHoverTooltip'
 import RoadmapSignalIcon from '../common/RoadmapSignalIcon'
 
 export interface Warning {
@@ -35,55 +35,48 @@ export function roadmapSignalToWarning(signal: RoadmapSignal, onFix?: () => void
   }
 }
 
+function warningsToSignals(warnings: Warning[]): RoadmapSignal[] {
+  return warnings.map((warning, idx) => ({
+    id:
+      warning.signalId === 'late_vs_milestone_due'
+        ? 'late_vs_milestone_due'
+        : warning.signalId === 'stabilization_delivery'
+          ? 'stabilization_delivery'
+          : 'maintenance_capacity_shortfall',
+    scope: warning.type === 'deadline' ? 'milestone_group' : warning.type === 'stabilization' ? 'feature' : 'quarter',
+    targetKey: `${warning.type}-${idx}`,
+    severity: warning.type === 'deadline' ? 'critical' : 'warning',
+    message: warning.message,
+    detail: warning.detail,
+    canFix: warning.canFix,
+  }))
+}
+
 export default function RoadmapSignalIndicator({
   warnings,
   isFixing,
   variant = 'warning',
 }: RoadmapSignalIndicatorProps) {
-  const [showTooltip, setShowTooltip] = useState(false)
-
   if (warnings.length === 0) return null
 
   const primarySignalId = warnings[0]?.signalId ?? warnings[0]?.type ?? 'warning'
+  const signals = warningsToSignals(warnings)
 
   return (
-    <div
-      className="relative inline-flex items-center ml-1"
-      data-testid={`roadmap-signal-${primarySignalId}`}
-      onMouseEnter={() => setShowTooltip(true)}
-      onMouseLeave={() => setShowTooltip(false)}
+    <RoadmapSignalHoverTooltip
+      signals={signals}
+      isFixing={isFixing}
+      onFix={
+        warnings.some((w) => w.canFix && w.onFix)
+          ? () => warnings.find((w) => w.canFix && w.onFix)?.onFix?.()
+          : undefined
+      }
+      className="relative ml-1 inline-flex items-center"
     >
-      <RoadmapSignalIcon severity={variant} className="w-4 h-4 cursor-help" />
-
-      {showTooltip && (
-        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50">
-          <div className="bg-gray-900 text-white text-xs rounded-lg shadow-lg p-3 min-w-[200px] max-w-[280px]">
-            <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-gray-900 rotate-45" />
-
-            <div className="space-y-2 relative">
-              {warnings.map((warning, idx) => (
-                <div key={idx} className={idx > 0 ? 'border-t border-gray-700 pt-2' : ''}>
-                  <p className="font-medium text-amber-400">{warning.message}</p>
-                  <p className="text-gray-300 mt-0.5">{warning.detail}</p>
-                  {warning.canFix && warning.onFix && (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        warning.onFix?.()
-                      }}
-                      disabled={isFixing}
-                      className="mt-2 px-2 py-1 bg-amber-600 hover:bg-amber-700 disabled:bg-gray-600 text-white text-xs rounded transition-colors w-full"
-                    >
-                      {isFixing ? 'Fixing...' : 'Fix this'}
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+      <span data-testid={`roadmap-signal-${primarySignalId}`}>
+        <RoadmapSignalIcon severity={variant} className="h-4 w-4 cursor-help" />
+      </span>
+    </RoadmapSignalHoverTooltip>
   )
 }
 

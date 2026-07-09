@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { useDraggable } from '@dnd-kit/core'
 import clsx from 'clsx'
-import { primaryRoadmapSignal, type RoadmapSignal } from '@roadmap/shared'
+import { type RoadmapSignal } from '@roadmap/shared'
 import RoadmapSignalCardChrome, { getRoadmapSignalTabWidth } from '../common/RoadmapSignalCardChrome'
 import { MilestoneChip, ProjectChip } from '../common/ProjectMilestoneChips'
 import type { Feature, FeaturePlacement } from '../../types'
@@ -186,8 +186,6 @@ export default function FeatureBlock({
 
   const projectColor = feature.project?.color || '#6b7280'
   const monthCardContentRef = useRef<HTMLDivElement>(null)
-  const primarySignal = primaryRoadmapSignal(signals)
-  const signalTooltip = primarySignal?.detail
   const chromeSize = zoomLevel === 'quarter' || isUnplaced ? 'sm' : 'md'
   const hasSignalOverlay = signals.length > 0
   const signalTabWidth = getRoadmapSignalTabWidth(chromeSize)
@@ -294,7 +292,6 @@ export default function FeatureBlock({
         onClick={handleOpenDetailClick}
         className={clsx(cardShellClass, 'relative')}
         style={cardShellStyle}
-        title={signalTooltip}
       >
         {signals.length > 0 && (
           <RoadmapSignalCardChrome
@@ -322,7 +319,6 @@ export default function FeatureBlock({
       onPointerDownCapture={handlePointerDownCaptureMeasureGrab}
       className={clsx(cardShellClass, 'relative')}
       style={cardShellStyle}
-      title={signalTooltip ?? undefined}
     >
       {signals.length > 0 && (
         <RoadmapSignalCardChrome

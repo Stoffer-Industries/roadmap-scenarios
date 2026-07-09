@@ -7,6 +7,7 @@ import {
 
 export interface ReleaseWindowLike {
   id?: string
+  name?: string
   startSprint: number
   endSprint: number
 }

@@ -6,6 +6,7 @@ import {
   type RoadmapSignal,
   type RoadmapSignalSeverity,
 } from '@roadmap/shared'
+import RoadmapSignalHoverTooltip from './RoadmapSignalHoverTooltip'
 import RoadmapSignalIcon from './RoadmapSignalIcon'
 
 const TIER_STYLES: Record<RoadmapSignalSeverity, { fill: string }> = {
@@ -89,6 +90,21 @@ export default function RoadmapSignalCardChrome({
   const metrics = CHROME_METRICS[size]
   const tabSize = metrics.tabSquare
 
+  const tabSquare = (
+    <div
+      className="flex cursor-help items-center justify-center"
+      style={{
+        width: tabSize,
+        height: tabSize,
+        backgroundColor: fill,
+        borderBottomLeftRadius: metrics.tabBottomLeftRadius,
+      }}
+      data-testid={`roadmap-signal-${primary.id}`}
+    >
+      <RoadmapSignalIcon severity={primary.severity} className={metrics.iconClass} />
+    </div>
+  )
+
   return (
     <div
       className={clsx(
@@ -106,25 +122,20 @@ export default function RoadmapSignalCardChrome({
       }}
     >
       <div
-        className="absolute top-0 left-0 right-0 z-[1]"
+        className="absolute top-0 left-0 right-0 z-[1] pointer-events-none"
         style={{
           height: metrics.barH,
           backgroundColor: fill,
         }}
       />
 
-      <div
-        className="absolute top-0 right-0 z-[2] flex items-center justify-center"
-        style={{
-          width: tabSize,
-          height: tabSize,
-          backgroundColor: fill,
-          borderBottomLeftRadius: metrics.tabBottomLeftRadius,
-        }}
-        data-testid={`roadmap-signal-${primary.id}`}
+      <RoadmapSignalHoverTooltip
+        signals={signals}
+        align="right"
+        className={clsx('absolute top-0 right-0 z-[2]', isFeature && 'pointer-events-auto')}
       >
-        <RoadmapSignalIcon severity={primary.severity} className={metrics.iconClass} />
-      </div>
+        {tabSquare}
+      </RoadmapSignalHoverTooltip>
 
       <div
         data-testid="roadmap-signal-card-header"
@@ -134,25 +145,32 @@ export default function RoadmapSignalCardChrome({
 
       {!isFeature && (
         <div
-          className="absolute z-[1] flex items-center justify-end pointer-events-none"
+          className="absolute z-[1]"
           style={{
             top: metrics.barH,
             left: 0,
             right: tabSize,
             bottom: 0,
-            paddingLeft: metrics.messagePadX,
-            paddingRight: metrics.messagePadRightExtra,
           }}
         >
-          <p
-            className={clsx(
-              'min-w-0 max-w-full font-medium text-gray-700 truncate text-right',
-              metrics.messageClass,
-            )}
-            title={primary.detail}
-          >
-            {primary.message}
-          </p>
+          <RoadmapSignalHoverTooltip signals={signals} align="right" className="h-full">
+            <div
+              className="flex h-full cursor-help items-center justify-end"
+              style={{
+                paddingLeft: metrics.messagePadX,
+                paddingRight: metrics.messagePadRightExtra,
+              }}
+            >
+              <p
+                className={clsx(
+                  'min-w-0 max-w-full truncate text-right font-medium text-gray-700',
+                  metrics.messageClass,
+                )}
+              >
+                {primary.message}
+              </p>
+            </div>
+          </RoadmapSignalHoverTooltip>
         </div>
       )}
     </div>
