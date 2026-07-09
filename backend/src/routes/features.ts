@@ -5,6 +5,7 @@ import { PLACEMENT_NO_MILESTONE_SENTINEL } from '../constants/placementMilestone
 import { milestoneOverrideValueIsValid } from '../utils/placementMilestone.js'
 import { reflowScenarioSquadPlacements } from '../utils/reflowScenarioSquadPlacements.js'
 import { scenarioFeatureMilestoneOverrideValue } from '../utils/scenarioFeatureMilestoneOverride.js'
+import { applyScenarioAllowStabilizationDelivery } from '../utils/scenarioFeatureStabilizationOverride.js'
 
 const router = Router()
 
@@ -90,7 +91,6 @@ router.post('/', async (req: Request, res: Response) => {
           // New features always start with an empty baseline milestone.
           milestoneId: null,
           costSprints: costSprints || 1,
-          allowStabilizationDelivery: allowStabilizationDelivery === true,
         },
         include: {
           project: true,
@@ -104,6 +104,20 @@ router.post('/', async (req: Request, res: Response) => {
             scenarioId: scenarioMeta.id,
             featureId: created.id,
             milestoneIdOverride: normalizedMilestoneId,
+          },
+        })
+      }
+
+      if (
+        scenarioMeta &&
+        !scenarioMeta.isDefault &&
+        allowStabilizationDelivery === true
+      ) {
+        await tx.scenarioFeatureStabilizationOverride.create({
+          data: {
+            scenarioId: scenarioMeta.id,
+            featureId: created.id,
+            allowStabilizationDelivery: true,
           },
         })
       }
@@ -172,18 +186,23 @@ router.patch('/:id', async (req: Request, res: Response) => {
       }
     }
 
-    const placementForScenario =
-      scenarioMeta && !scenarioMeta.isDefault
-        ? await prisma.featurePlacement.findUnique({
-            where: { scenarioId_featureId: { scenarioId: scenarioMeta.id, featureId: id } },
-            select: {
-              id: true,
-              costSprintsOverride: true,
-              milestoneIdOverride: true,
-              squadId: true,
-            },
-          })
-        : null
+    const placementForScenario = scenarioMeta
+      ? await prisma.featurePlacement.findUnique({
+          where: { scenarioId_featureId: { scenarioId: scenarioMeta.id, featureId: id } },
+          select: {
+            id: true,
+            costSprintsOverride: true,
+            milestoneIdOverride: true,
+            squadId: true,
+          },
+        })
+      : null
+
+    if (allowStabilizationDelivery !== undefined && !scenarioMeta) {
+      return res.status(400).json({
+        message: 'scenarioId is required to update allowStabilizationDelivery',
+      })
+    }
 
     const wantsScenarioPlacementFields =
       Boolean(placementForScenario) &&
@@ -225,9 +244,6 @@ router.patch('/:id', async (req: Request, res: Response) => {
             ...(title !== undefined && { title }),
             ...(description !== undefined && { description }),
             ...(projectId !== undefined && { projectId: projectId || null }),
-            ...(allowStabilizationDelivery !== undefined && {
-              allowStabilizationDelivery: allowStabilizationDelivery === true,
-            }),
           },
         })
 
@@ -236,6 +252,9 @@ router.patch('/:id', async (req: Request, res: Response) => {
           data: {
             ...(costSprints !== undefined && { costSprintsOverride: nextCostOverride }),
             ...(milestoneId !== undefined && { milestoneIdOverride: nextMilestoneOverride }),
+            ...(allowStabilizationDelivery !== undefined && {
+              allowStabilizationDelivery: allowStabilizationDelivery === true,
+            }),
           },
         })
 
@@ -269,9 +288,6 @@ router.patch('/:id', async (req: Request, res: Response) => {
             ...(description !== undefined && { description }),
             ...(projectId !== undefined && { projectId: projectId || null }),
             ...(costSprints !== undefined && { costSprints }),
-            ...(allowStabilizationDelivery !== undefined && {
-              allowStabilizationDelivery: allowStabilizationDelivery === true,
-            }),
           },
         })
 
@@ -292,6 +308,50 @@ router.patch('/:id', async (req: Request, res: Response) => {
             },
           })
         }
+
+        if (allowStabilizationDelivery !== undefined) {
+          await applyScenarioAllowStabilizationDelivery(
+            tx,
+            scenarioMeta.id,
+            id,
+            allowStabilizationDelivery === true,
+            scenarioMeta.isDefault,
+          )
+        }
+      })
+
+      const feature = await prisma.feature.findUnique({
+        where: { id },
+        include: {
+          project: true,
+          milestone: true,
+        },
+      })
+      return res.json(feature)
+    }
+
+    if (allowStabilizationDelivery !== undefined && scenarioMeta) {
+      await prisma.$transaction(async tx => {
+        if (title !== undefined || description !== undefined || projectId !== undefined || costSprints !== undefined || milestoneId !== undefined) {
+          await tx.feature.update({
+            where: { id },
+            data: {
+              ...(title !== undefined && { title }),
+              ...(description !== undefined && { description }),
+              ...(projectId !== undefined && { projectId: projectId || null }),
+              ...(costSprints !== undefined && { costSprints }),
+              ...(milestoneId !== undefined && { milestoneId: milestoneId || null }),
+            },
+          })
+        }
+
+        await applyScenarioAllowStabilizationDelivery(
+          tx,
+          scenarioMeta.id,
+          id,
+          allowStabilizationDelivery === true,
+          scenarioMeta.isDefault,
+        )
       })
 
       const feature = await prisma.feature.findUnique({
@@ -313,9 +373,6 @@ router.patch('/:id', async (req: Request, res: Response) => {
         ...(projectId !== undefined && { projectId: projectId || null }),
         ...(milestoneId !== undefined && { milestoneId: milestoneId || null }),
         ...(costSprints !== undefined && { costSprints }),
-        ...(allowStabilizationDelivery !== undefined && {
-          allowStabilizationDelivery: allowStabilizationDelivery === true,
-        }),
       },
       include: {
         project: true,

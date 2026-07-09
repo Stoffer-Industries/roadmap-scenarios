@@ -6,6 +6,7 @@ import { featuresApi, projectsApi, milestonesApi, scenariosApi } from '../../api
 import { isPerScenarioFieldLockedOnBaseline } from '../../constants/perScenarioFeatureFields'
 import { useSelectedScenarioIsDefault } from '../../hooks/useSelectedScenarioIsDefault'
 import { useAppStore } from '../../store'
+import { effectiveAllowStabilizationDelivery } from '@roadmap/shared'
 import type { Feature, CreateFeatureRequest, UpdateFeatureRequest } from '../../types'
 
 interface FeatureModalProps {
@@ -51,6 +52,15 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
     enabled: !!currentScenarioId,
   })
 
+  const { data: stabilizationOverrides = [] } = useQuery({
+    queryKey: ['featureStabilizationOverrides', currentScenarioId],
+    queryFn: () =>
+      currentScenarioId
+        ? scenariosApi.getFeatureStabilizationOverrides(currentScenarioId)
+        : Promise.resolve([]),
+    enabled: !!currentScenarioId,
+  })
+
   const featurePlacedInCurrentScenario = !!feature && scenarioPlacements.some(p => p.featureId === feature.id)
 
   const costLockedOnBaseline =
@@ -67,18 +77,31 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
       featurePlacedInCurrentScenario,
     })
 
+  const stabilizationLockedOnBaseline =
+    isEditing &&
+    isPerScenarioFieldLockedOnBaseline('allowStabilizationDelivery', {
+      isDefaultScenario: selectedScenarioIsDefault,
+      featurePlacedInCurrentScenario,
+    })
+
   const canSetMilestoneOnCreate = !!currentScenarioId && !selectedScenarioIsDefault
   const showMilestoneField = isEditing || canSetMilestoneOnCreate
 
   useEffect(() => {
     if (feature) {
+      const placement = scenarioPlacements.find(p => p.featureId === feature.id)
+      const stabilizationOverride = stabilizationOverrides.find(o => o.featureId === feature.id)
+      const effectiveStabilization = effectiveAllowStabilizationDelivery(
+        placement,
+        stabilizationOverride,
+      )
       setFormData({
         title: feature.title,
         description: feature.description || '',
         projectId: feature.projectId || '',
         milestoneId: feature.milestoneId || '',
         costSprints: feature.costSprints,
-        allowStabilizationDelivery: feature.allowStabilizationDelivery,
+        allowStabilizationDelivery: effectiveStabilization,
       })
       setCostInput(String(feature.costSprints))
     } else {
@@ -95,7 +118,7 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
     setCostTouched(false)
     setMilestoneTouched(false)
     setCostError(null)
-  }, [feature, isOpen])
+  }, [feature, isOpen, scenarioPlacements, stabilizationOverrides])
 
   const createMutation = useMutation({
     mutationFn: (data: CreateFeatureRequest) => featuresApi.create(data),
@@ -103,6 +126,7 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
       queryClient.invalidateQueries({ queryKey: ['features'] })
       if (currentScenarioId) {
         queryClient.invalidateQueries({ queryKey: ['featureMilestoneOverrides', currentScenarioId] })
+        queryClient.invalidateQueries({ queryKey: ['featureStabilizationOverrides', currentScenarioId] })
       }
       onClose()
     },
@@ -116,6 +140,7 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
       if (currentScenarioId) {
         queryClient.invalidateQueries({ queryKey: ['placements', currentScenarioId] })
         queryClient.invalidateQueries({ queryKey: ['featureMilestoneOverrides', currentScenarioId] })
+        queryClient.invalidateQueries({ queryKey: ['featureStabilizationOverrides', currentScenarioId] })
       } else {
         queryClient.invalidateQueries({ queryKey: ['placements'] })
       }
@@ -150,8 +175,10 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
         projectId: formData.projectId || null,
         ...(includeMilestone ? { milestoneId: formData.milestoneId || null } : {}),
         ...(includeCost ? { costSprints: parsedCost } : {}),
-        allowStabilizationDelivery: formData.allowStabilizationDelivery,
-        ...(isEditing && currentScenarioId ? { scenarioId: currentScenarioId } : {}),
+        ...(stabilizationLockedOnBaseline
+          ? {}
+          : { allowStabilizationDelivery: formData.allowStabilizationDelivery }),
+        ...(currentScenarioId ? { scenarioId: currentScenarioId } : {}),
       }
       updateMutation.mutate({ id: feature.id, data })
     } else {
@@ -323,19 +350,26 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
                       type="checkbox"
                       data-testid="feature-allow-stabilization-delivery"
                       checked={formData.allowStabilizationDelivery}
+                      disabled={stabilizationLockedOnBaseline}
                       onChange={(e) =>
                         setFormData({ ...formData, allowStabilizationDelivery: e.target.checked })
                       }
-                      className="mt-1 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                      className="mt-1 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 disabled:opacity-50"
                     />
                     <div>
                       <label htmlFor="allow-stabilization-delivery" className="block text-sm font-medium text-gray-700">
                         Allow completion during stabilization
                       </label>
                       <p className="mt-0.5 text-xs text-gray-500">
-                        Feature may finish after the release start sprint and still ship on that release. Shown as a
-                        roadmap risk when scheduled in the stabilization window.
+                        Feature may finish after the release start sprint and still ship on that release for the
+                        selected scenario. Shown as a roadmap risk when scheduled in the stabilization window.
                       </p>
+                      {stabilizationLockedOnBaseline ? (
+                        <p className="mt-1 text-xs text-amber-800">
+                          Stabilization delivery is per scenario for placed features on the baseline. Switch to a
+                          branch scenario in the header to change it.
+                        </p>
+                      ) : null}
                     </div>
                   </div>
 

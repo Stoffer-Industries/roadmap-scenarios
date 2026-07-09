@@ -20,6 +20,14 @@ export interface ScenarioFeatureMilestoneLike {
   milestoneIdOverride?: string | null
 }
 
+export interface PlacementStabilizationLike {
+  allowStabilizationDelivery?: boolean
+}
+
+export interface ScenarioFeatureStabilizationLike {
+  allowStabilizationDelivery?: boolean
+}
+
 /** Effective roadmap width (sprints) for a placed feature in a scenario. */
 export function effectiveFeatureCostSprints(
   feature: FeatureCostLike,
@@ -52,4 +60,13 @@ export function scenarioFeatureMilestoneOverrideValue(
   if (nextMilestoneId === inheritedMilestoneId) return null
   if (nextMilestoneId === null) return PLACEMENT_NO_MILESTONE_SENTINEL
   return nextMilestoneId
+}
+
+/** Per-scenario stabilization delivery flag (placement when placed, else branch override). */
+export function effectiveAllowStabilizationDelivery(
+  placement: PlacementStabilizationLike | undefined,
+  scenarioStabilizationOverride?: ScenarioFeatureStabilizationLike | undefined,
+): boolean {
+  if (placement) return placement.allowStabilizationDelivery === true
+  return scenarioStabilizationOverride?.allowStabilizationDelivery === true
 }

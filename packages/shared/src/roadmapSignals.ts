@@ -1,18 +1,19 @@
 import {
   effectiveFeatureCostSprints,
   effectiveFeatureMilestoneId,
+  effectiveAllowStabilizationDelivery,
   type FeatureCostLike,
   type FeatureMilestoneLike,
   type PlacementCostLike,
   type PlacementMilestoneLike,
+  type PlacementStabilizationLike,
   type ScenarioFeatureMilestoneLike,
+  type ScenarioFeatureStabilizationLike,
 } from './placementEffective.js'
 import { formatCalendarDateYmd, formatReleaseEndDate, SPRINTS_PER_QUARTER } from './sprintCalendar.js'
 import {
-  featureCompletionCutoffSprint,
   featureCompletionEndSprint,
   findDeliveryReleaseForFeatureCompletionSprint,
-  findLatestReleaseMeetingDueDate,
   isFeatureCompletingInStabilizationWindow,
   isReleaseTrainEndAfterDueDate,
   maxGroupCompletionEndSprint,
@@ -45,13 +46,13 @@ export interface RoadmapSignal {
   canFix?: boolean
 }
 
-export interface FeatureForRoadmapSignals extends FeatureCostLike, FeatureMilestoneLike, FeatureDeliveryLike {
+export interface FeatureForRoadmapSignals extends FeatureCostLike, FeatureMilestoneLike {
   id: string
   title?: string
   projectId?: string | null
 }
 
-export interface PlacementForRoadmapSignals extends PlacementCostLike, PlacementMilestoneLike {
+export interface PlacementForRoadmapSignals extends PlacementCostLike, PlacementMilestoneLike, PlacementStabilizationLike {
   featureId: string
   startSprint: number
 }
@@ -62,6 +63,7 @@ export interface RoadmapSignalContext {
   releases: ReleaseWindowLike[]
   dueDateByProjectMilestone: Record<string, string>
   scenarioFeatureMilestoneOverrides?: Record<string, ScenarioFeatureMilestoneLike>
+  scenarioFeatureStabilizationOverrides?: Record<string, ScenarioFeatureStabilizationLike>
   hiddenProjectIds?: Set<string>
   maintenanceSprintsPerQuarter?: number
   squadCount?: number
@@ -75,9 +77,21 @@ function buildPlacementMap(
   return new Map(placements.map((p) => [p.featureId, p]))
 }
 
+function featureAllowsStabilizationDelivery(
+  featureId: string,
+  placementMap: Map<string, PlacementForRoadmapSignals>,
+  stabilizationOverrideMap: Record<string, ScenarioFeatureStabilizationLike>,
+): boolean {
+  return effectiveAllowStabilizationDelivery(
+    placementMap.get(featureId),
+    stabilizationOverrideMap[featureId],
+  )
+}
+
 /**
- * Calendar: flag a placed feature when it misses the feature freeze of the
- * latest release that still meets its project+milestone due date.
+ * Calendar: flag a placed feature when its stabilization-aware projected delivery
+ * release train end is after the project+milestone due date. Yellow stabilization
+ * delivery signals take precedence (see evaluateStabilizationSignals).
  */
 function evaluateFeatureFreezeMissSignals(ctx: RoadmapSignalContext): RoadmapSignal[] {
   const signals: RoadmapSignal[] = []
@@ -85,6 +99,7 @@ function evaluateFeatureFreezeMissSignals(ctx: RoadmapSignalContext): RoadmapSig
   const sortedReleases = [...ctx.releases].sort((a, b) => a.startSprint - b.startSprint)
   const placementMap = buildPlacementMap(ctx.placements)
   const overrideMap = ctx.scenarioFeatureMilestoneOverrides ?? {}
+  const stabilizationMap = ctx.scenarioFeatureStabilizationOverrides ?? {}
 
   for (const feature of ctx.features) {
     if (!feature.projectId || hidden.has(feature.projectId)) continue
@@ -98,22 +113,37 @@ function evaluateFeatureFreezeMissSignals(ctx: RoadmapSignalContext): RoadmapSig
     const dueDate = ctx.dueDateByProjectMilestone[`${feature.projectId}:${effMid}`]
     if (!dueDate) continue
 
-    const targetRelease = findLatestReleaseMeetingDueDate(dueDate, sortedReleases, ctx.anchorYear)
-    if (!targetRelease) continue
-
+    const deliveryProps: FeatureDeliveryLike = {
+      allowStabilizationDelivery: featureAllowsStabilizationDelivery(
+        feature.id,
+        placementMap,
+        stabilizationMap,
+      ),
+    }
     const endSprint = featureCompletionEndSprint(feature, placement)
-    const cutoff = featureCompletionCutoffSprint(feature, targetRelease)
-    if (endSprint <= cutoff) continue
+    const deliveryRelease = findDeliveryReleaseForFeatureCompletionSprint(
+      deliveryProps,
+      endSprint,
+      sortedReleases,
+    )
+    if (!deliveryRelease) continue
+
+    if (isFeatureCompletingInStabilizationWindow(deliveryProps, endSprint, deliveryRelease)) {
+      continue
+    }
+
+    if (!isReleaseTrainEndAfterDueDate(deliveryRelease.endSprint, dueDate, ctx.anchorYear)) continue
 
     const dueDateLabel = formatCalendarDateYmd(dueDate)
-    const releaseName = targetRelease.name?.trim() || 'this release'
+    const releaseName = deliveryRelease.name?.trim() || 'this release'
+    const endDateLabel = formatReleaseEndDate(deliveryRelease.endSprint, ctx.anchorYear)
     signals.push({
       id: 'late_vs_milestone_due',
       scope: 'feature',
       targetKey: feature.id,
       severity: 'critical',
       message: 'Behind schedule',
-      detail: `${feature.title ?? 'Feature'} is scheduled to complete after the ${releaseName} feature freeze needed to meet the milestone due date (${dueDateLabel}).`,
+      detail: `${feature.title ?? 'Feature'} is projected to deliver on ${releaseName} (${endDateLabel}), after the milestone due date (${dueDateLabel}).`,
     })
   }
 
@@ -127,6 +157,7 @@ function evaluateMilestoneGroupDueSignals(ctx: RoadmapSignalContext): RoadmapSig
   const sortedReleases = [...ctx.releases].sort((a, b) => a.startSprint - b.startSprint)
   const placementMap = buildPlacementMap(ctx.placements)
   const overrideMap = ctx.scenarioFeatureMilestoneOverrides ?? {}
+  const stabilizationMap = ctx.scenarioFeatureStabilizationOverrides ?? {}
 
   const bucketFeatures = new Map<string, FeatureForRoadmapSignals[]>()
   for (const feature of ctx.features) {
@@ -158,8 +189,15 @@ function evaluateMilestoneGroupDueSignals(ctx: RoadmapSignalContext): RoadmapSig
     }, null)
     if (!slowestFeature) continue
 
+    const slowestDelivery: FeatureDeliveryLike = {
+      allowStabilizationDelivery: featureAllowsStabilizationDelivery(
+        slowestFeature.id,
+        placementMap,
+        stabilizationMap,
+      ),
+    }
     const release = findDeliveryReleaseForFeatureCompletionSprint(
-      slowestFeature,
+      slowestDelivery,
       latestEnd,
       sortedReleases,
     )
@@ -195,19 +233,25 @@ function evaluateStabilizationSignals(ctx: RoadmapSignalContext): RoadmapSignal[
   const hidden = ctx.hiddenProjectIds ?? new Set<string>()
   const sortedReleases = [...ctx.releases].sort((a, b) => a.startSprint - b.startSprint)
   const placementMap = buildPlacementMap(ctx.placements)
+  const stabilizationMap = ctx.scenarioFeatureStabilizationOverrides ?? {}
 
   for (const feature of ctx.features) {
-    if (!feature.allowStabilizationDelivery) continue
+    if (
+      !featureAllowsStabilizationDelivery(feature.id, placementMap, stabilizationMap)
+    ) {
+      continue
+    }
     if (feature.projectId && hidden.has(feature.projectId)) continue
 
     const placement = placementMap.get(feature.id)
     if (!placement) continue
 
+    const deliveryProps: FeatureDeliveryLike = { allowStabilizationDelivery: true }
     const endSprint = featureCompletionEndSprint(feature, placement)
-    const release = findDeliveryReleaseForFeatureCompletionSprint(feature, endSprint, sortedReleases)
+    const release = findDeliveryReleaseForFeatureCompletionSprint(deliveryProps, endSprint, sortedReleases)
     if (!release) continue
 
-    if (!isFeatureCompletingInStabilizationWindow(feature, endSprint, release)) continue
+    if (!isFeatureCompletingInStabilizationWindow(deliveryProps, endSprint, release)) continue
 
     const releaseName = release.name?.trim() || 'this release'
 

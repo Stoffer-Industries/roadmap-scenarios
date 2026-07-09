@@ -40,7 +40,6 @@ export interface Feature {
   projectId: string | null
   milestoneId: string | null
   costSprints: number
-  allowStabilizationDelivery: boolean
   createdAt: string
   updatedAt: string
   project?: Project | null
@@ -52,6 +51,15 @@ export interface ScenarioFeatureMilestoneOverride {
   scenarioId: string
   featureId: string
   milestoneIdOverride: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ScenarioFeatureStabilizationOverride {
+  id: string
+  scenarioId: string
+  featureId: string
+  allowStabilizationDelivery: boolean
   createdAt: string
   updatedAt: string
 }
@@ -103,6 +111,8 @@ export interface FeaturePlacement {
   costSprintsOverride?: number | null
   /** When set, overrides Feature.milestoneId for this scenario; `__no_milestone__` = explicit none. */
   milestoneIdOverride?: string | null
+  /** Per-scenario: may complete during release stabilization and still ship on that release. */
+  allowStabilizationDelivery?: boolean
   createdAt: string
   updatedAt: string
   feature?: Feature
@@ -156,6 +166,7 @@ export interface UpdatePlacementsRequest {
     displayOrder: number
     costSprintsOverride?: number | null
     milestoneIdOverride?: string | null
+    allowStabilizationDelivery?: boolean
   }[]
 }
 

@@ -7,6 +7,7 @@
 export const PER_SCENARIO_FEATURE_FIELDS_LOCKED_ON_BASELINE_WHEN_PLACED = [
   'costSprints',
   'milestone',
+  'allowStabilizationDelivery',
 ] as const
 
 export type PerScenarioFeatureFieldLockedOnBaselineWhenPlaced =

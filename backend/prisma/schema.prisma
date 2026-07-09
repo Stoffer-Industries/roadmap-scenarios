@@ -59,14 +59,13 @@ model Feature {
   projectId                  String?
   milestoneId                String?
   costSprints                Int                @default(1)
-  /// When true, feature may complete during the release stabilization window (after startSprint, on or before endSprint) and still ship on that release.
-  allowStabilizationDelivery Boolean            @default(false)
   createdAt                  DateTime           @default(now())
   updatedAt                  DateTime           @updatedAt
   project     Project?           @relation(fields: [projectId], references: [id], onDelete: SetNull)
   milestone   Milestone?         @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
   placements  FeaturePlacement[]
   scenarioMilestoneOverrides ScenarioFeatureMilestoneOverride[]
+  scenarioStabilizationOverrides ScenarioFeatureStabilizationOverride[]
 }
 
 model Scenario {
@@ -82,6 +81,7 @@ model Scenario {
   childScenarios              Scenario[]           @relation("ScenarioBranch")
   placements                  FeaturePlacement[]
   featureMilestoneOverrides   ScenarioFeatureMilestoneOverride[]
+  featureStabilizationOverrides ScenarioFeatureStabilizationOverride[]
   scenarioReleases            ScenarioRelease[]
   promotionsAsNewDefault      ScenarioPromotion[]  @relation("PromotedAsDefault")
   promotionsAsPriorDefault    ScenarioPromotion[]  @relation("WasPriorDefault")
@@ -110,6 +110,8 @@ model FeaturePlacement {
   costSprintsOverride  Int?
   /// When set, overrides Feature.milestoneId for this scenario only. Null = inherit. "__no_milestone__" = no milestone in this scenario.
   milestoneIdOverride  String?
+  /// Per-scenario: feature may complete during release stabilization and still ship on that release.
+  allowStabilizationDelivery Boolean @default(false)
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
   scenario             Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
@@ -132,6 +134,22 @@ model ScenarioFeatureMilestoneOverride {
   updatedAt           DateTime @updatedAt
   scenario            Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
   feature             Feature  @relation(fields: [featureId], references: [id], onDelete: Cascade)
+
+  @@unique([scenarioId, featureId])
+  @@index([scenarioId])
+  @@index([featureId])
+}
+
+/// Per-scenario stabilization flag for unplaced features on branch scenarios.
+model ScenarioFeatureStabilizationOverride {
+  id                         String   @id @default(uuid())
+  scenarioId                 String
+  featureId                  String
+  allowStabilizationDelivery Boolean  @default(true)
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+  scenario                   Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  feature                    Feature  @relation(fields: [featureId], references: [id], onDelete: Cascade)
 
   @@unique([scenarioId, featureId])
   @@index([scenarioId])
