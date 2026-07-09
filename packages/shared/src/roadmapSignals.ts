@@ -12,7 +12,6 @@ import {
   featureCompletionCutoffSprint,
   featureCompletionEndSprint,
   findDeliveryReleaseForFeatureCompletionSprint,
-  findDeliveryReleaseForCompletionSprint,
   findLatestReleaseMeetingDueDate,
   isFeatureCompletingInStabilizationWindow,
   isReleaseTrainEndAfterDueDate,
@@ -148,7 +147,21 @@ function evaluateMilestoneGroupDueSignals(ctx: RoadmapSignalContext): RoadmapSig
     const latestEnd = maxGroupCompletionEndSprint(groupFeatures, placementMap)
     if (latestEnd === null) continue
 
-    const release = findDeliveryReleaseForCompletionSprint(latestEnd, sortedReleases)
+    const slowestFeature = groupFeatures.reduce<FeatureForRoadmapSignals | null>((slowest, feature) => {
+      const placement = placementMap.get(feature.id)
+      if (!placement) return slowest
+      const end = featureCompletionEndSprint(feature, placement)
+      if (!slowest) return feature
+      const slowestPlacement = placementMap.get(slowest.id)!
+      return end > featureCompletionEndSprint(slowest, slowestPlacement) ? feature : slowest
+    }, null)
+    if (!slowestFeature) continue
+
+    const release = findDeliveryReleaseForFeatureCompletionSprint(
+      slowestFeature,
+      latestEnd,
+      sortedReleases,
+    )
     if (!release) continue
 
     if (!isReleaseTrainEndAfterDueDate(release.endSprint, dueDate, ctx.anchorYear)) continue
