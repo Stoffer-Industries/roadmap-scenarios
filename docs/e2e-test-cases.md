@@ -68,7 +68,7 @@ Playwright end-to-end test cases for the Roadmap Scenarios application.
 | C14 | **Milestone due dates off by default** | 1. Load Calendar | Toggle unchecked; names row and vertical lines absent |
 | C15 | **Milestone due dates toggle on** | 1. Fixed clock (2026), 2. Enable toggle | Seeded label (e.g. `User Management Launch`) and `milestone-due-date-line` visible at expected sprint center |
 | C16 | **Milestone due dates toggle off** | 1. Enable then disable toggle | Names row and lines hidden again |
-| C17 | **Late vs due highlighting changes between Baseline and Aggressive** | 1. Load Calendar on Baseline, 2. Enable milestone due dates, 3. Assert at least one red late feature card, 4. Switch to Aggressive | The red (late-vs-due) highlight on that feature disappears |
+| C17 | **Behind schedule highlighting changes between Baseline and Aggressive** | 1. Load Calendar on Baseline, 2. Assert at least one red behind-schedule feature card, 3. Switch to Aggressive | The red highlight on that feature disappears |
 | C18 | **Stabilization delivery highlight** | 1. Load Calendar on Baseline | `In-app Notifications` shows yellow signal chrome (`data-signal-severity="warning"`); `Stabilization control` does not |
 | C19 | **Maintenance capacity warning** | 1. Switch to Capacity Tight scenario on Calendar | `roadmap-signal-maintenance_capacity_shortfall` visible in quarter header |
 
