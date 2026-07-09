@@ -7,7 +7,7 @@ import {
   type PlacementMilestoneLike,
   type ScenarioFeatureMilestoneLike,
 } from './placementEffective.js'
-import { formatReleaseEndDate, SPRINTS_PER_QUARTER } from './sprintCalendar.js'
+import { formatCalendarDateYmd, formatReleaseEndDate, SPRINTS_PER_QUARTER } from './sprintCalendar.js'
 import {
   featureCompletionCutoffSprint,
   featureCompletionEndSprint,
@@ -105,6 +105,7 @@ function evaluateFeatureFreezeMissSignals(ctx: RoadmapSignalContext): RoadmapSig
     const cutoff = featureCompletionCutoffSprint(feature, targetRelease)
     if (endSprint <= cutoff) continue
 
+    const dueDateLabel = formatCalendarDateYmd(dueDate)
     const releaseName = targetRelease.name?.trim() || 'this release'
     signals.push({
       id: 'late_vs_milestone_due',
@@ -112,7 +113,7 @@ function evaluateFeatureFreezeMissSignals(ctx: RoadmapSignalContext): RoadmapSig
       targetKey: feature.id,
       severity: 'critical',
       message: 'Behind schedule',
-      detail: `${feature.title ?? 'Feature'} is scheduled to complete after the ${releaseName} feature freeze needed to meet the milestone due date (${dueDate}).`,
+      detail: `${feature.title ?? 'Feature'} is scheduled to complete after the ${releaseName} feature freeze needed to meet the milestone due date (${dueDateLabel}).`,
     })
   }
 
@@ -173,6 +174,7 @@ function evaluateMilestoneGroupDueSignals(ctx: RoadmapSignalContext): RoadmapSig
       : null
     const groupKey = `${effMid ?? 'no-milestone'}:${first?.projectId ?? 'null'}`
     const endDateLabel = formatReleaseEndDate(release.endSprint, ctx.anchorYear)
+    const dueDateLabel = formatCalendarDateYmd(dueDate)
     const releaseName = release.name?.trim() || 'this release'
 
     signals.push({
@@ -181,7 +183,7 @@ function evaluateMilestoneGroupDueSignals(ctx: RoadmapSignalContext): RoadmapSig
       targetKey: groupKey,
       severity: 'critical',
       message: 'Behind schedule',
-      detail: `Projected delivery on ${releaseName} (${endDateLabel}) is after the milestone due date (${dueDate}).`,
+      detail: `Projected delivery on ${releaseName} (${endDateLabel}) is after the milestone due date (${dueDateLabel}).`,
     })
   }
 

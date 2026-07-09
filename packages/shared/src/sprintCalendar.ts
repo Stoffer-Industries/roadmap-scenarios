@@ -84,12 +84,29 @@ export function sprintEndDeployDate(
 /** Overview release header date, e.g. `15 Oct 26`. */
 export function formatReleaseEndDate(
   endSprint: number,
-  anchorYear: number = timelineAnchorYear()
+  anchorYear: number = timelineAnchorYear(),
 ): string {
   const date = sprintEndDeployDate(endSprint, anchorYear)
+  return formatCalendarDate(date)
+}
+
+/** Format a calendar date as `d MMM yy`, e.g. `31 Aug 26`. */
+export function formatCalendarDate(date: Date): string {
   const month = MONTH_LABELS[date.getMonth()]
   const yy = String(date.getFullYear()).slice(-2)
   return `${date.getDate()} ${month} ${yy}`
+}
+
+/** Format ISO due date (`YYYY-MM-DD`) for display, e.g. `31 Aug 26`. */
+export function formatCalendarDateYmd(isoYmd: string): string {
+  const trimmed = isoYmd.trim()
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return isoYmd
+  const date = new Date(`${trimmed}T12:00:00.000Z`)
+  if (Number.isNaN(date.getTime())) return isoYmd
+  const month = MONTH_LABELS[date.getUTCMonth()]
+  if (!month) return isoYmd
+  const yy = String(date.getUTCFullYear()).slice(-2)
+  return `${date.getUTCDate()} ${month} ${yy}`
 }
 
 /** Human-readable sprint timing, e.g. `late Oct 2026` — used in ReleaseModal. */
