@@ -420,16 +420,14 @@ test.describe('Calendar timeline (headers, now cursor, default scroll)', () => {
     await expect(page.getByTestId('milestone-due-date-line')).toHaveCount(0)
   })
 
-  test('late-vs-due red highlight is fixed by Aggressive', async ({ page }) => {
+  test('behind-schedule red highlight is fixed by Aggressive', async ({ page }) => {
     await page.goto('/calendar')
     await waitForCalendarTimeline(page)
     await page.getByTestId('calendar-scroll').evaluate((el: HTMLElement) => {
       el.scrollLeft = 0
     })
 
-    // Ensure due-date data is present in UI context.
-    await page.getByTestId('calendar-toggle-milestone-due-dates').check()
-
+    // Baseline Subscription Management completes after Edelweiss feature freeze.
     await expect(page.getByTestId('scenario-selector')).toContainText('Baseline', { timeout: 10000 })
 
     const baselineRedFeatureTitles = await page.evaluate(() => {
@@ -442,7 +440,7 @@ test.describe('Calendar timeline (headers, now cursor, default scroll)', () => {
 
     expect(
       baselineRedFeatureTitles.length,
-      'Expected at least one red late-vs-due feature in the Baseline scenario seed data',
+      'Expected at least one red behind-schedule feature in the Baseline scenario seed data',
     ).toBeGreaterThan(0)
 
     await selectScenarioByExactName(page, 'Aggressive')

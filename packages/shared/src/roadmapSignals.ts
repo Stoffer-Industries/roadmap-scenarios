@@ -9,8 +9,11 @@ import {
 } from './placementEffective.js'
 import { formatReleaseEndDate, SPRINTS_PER_QUARTER } from './sprintCalendar.js'
 import {
+  featureCompletionCutoffSprint,
   featureCompletionEndSprint,
   findDeliveryReleaseForFeatureCompletionSprint,
+  findDeliveryReleaseForCompletionSprint,
+  findLatestReleaseMeetingDueDate,
   isFeatureCompletingInStabilizationWindow,
   isReleaseTrainEndAfterDueDate,
   maxGroupCompletionEndSprint,
@@ -73,7 +76,52 @@ function buildPlacementMap(
   return new Map(placements.map((p) => [p.featureId, p]))
 }
 
-function evaluateLateVsDueSignals(ctx: RoadmapSignalContext): RoadmapSignal[] {
+/**
+ * Calendar: flag a placed feature when it misses the feature freeze of the
+ * latest release that still meets its project+milestone due date.
+ */
+function evaluateFeatureFreezeMissSignals(ctx: RoadmapSignalContext): RoadmapSignal[] {
+  const signals: RoadmapSignal[] = []
+  const hidden = ctx.hiddenProjectIds ?? new Set<string>()
+  const sortedReleases = [...ctx.releases].sort((a, b) => a.startSprint - b.startSprint)
+  const placementMap = buildPlacementMap(ctx.placements)
+  const overrideMap = ctx.scenarioFeatureMilestoneOverrides ?? {}
+
+  for (const feature of ctx.features) {
+    if (!feature.projectId || hidden.has(feature.projectId)) continue
+
+    const placement = placementMap.get(feature.id)
+    if (!placement) continue
+
+    const effMid = effectiveFeatureMilestoneId(feature, placement, overrideMap[feature.id])
+    if (!effMid) continue
+
+    const dueDate = ctx.dueDateByProjectMilestone[`${feature.projectId}:${effMid}`]
+    if (!dueDate) continue
+
+    const targetRelease = findLatestReleaseMeetingDueDate(dueDate, sortedReleases, ctx.anchorYear)
+    if (!targetRelease) continue
+
+    const endSprint = featureCompletionEndSprint(feature, placement)
+    const cutoff = featureCompletionCutoffSprint(feature, targetRelease)
+    if (endSprint <= cutoff) continue
+
+    const releaseName = targetRelease.name?.trim() || 'this release'
+    signals.push({
+      id: 'late_vs_milestone_due',
+      scope: 'feature',
+      targetKey: feature.id,
+      severity: 'critical',
+      message: 'Behind schedule',
+      detail: `${feature.title ?? 'Feature'} is scheduled to complete after the ${releaseName} feature freeze needed to meet the milestone due date (${dueDate}).`,
+    })
+  }
+
+  return signals
+}
+
+/** Overview: milestone group projected delivery after configured project+milestone due date. */
+function evaluateMilestoneGroupDueSignals(ctx: RoadmapSignalContext): RoadmapSignal[] {
   const signals: RoadmapSignal[] = []
   const hidden = ctx.hiddenProjectIds ?? new Set<string>()
   const sortedReleases = [...ctx.releases].sort((a, b) => a.startSprint - b.startSprint)
@@ -100,7 +148,7 @@ function evaluateLateVsDueSignals(ctx: RoadmapSignalContext): RoadmapSignal[] {
     const latestEnd = maxGroupCompletionEndSprint(groupFeatures, placementMap)
     if (latestEnd === null) continue
 
-    const release = findDeliveryReleaseForFeatureCompletionSprint({}, latestEnd, sortedReleases)
+    const release = findDeliveryReleaseForCompletionSprint(latestEnd, sortedReleases)
     if (!release) continue
 
     if (!isReleaseTrainEndAfterDueDate(release.endSprint, dueDate, ctx.anchorYear)) continue
@@ -112,6 +160,7 @@ function evaluateLateVsDueSignals(ctx: RoadmapSignalContext): RoadmapSignal[] {
       : null
     const groupKey = `${effMid ?? 'no-milestone'}:${first?.projectId ?? 'null'}`
     const endDateLabel = formatReleaseEndDate(release.endSprint, ctx.anchorYear)
+    const releaseName = release.name?.trim() || 'this release'
 
     signals.push({
       id: 'late_vs_milestone_due',
@@ -119,19 +168,8 @@ function evaluateLateVsDueSignals(ctx: RoadmapSignalContext): RoadmapSignal[] {
       targetKey: groupKey,
       severity: 'critical',
       message: 'Behind schedule',
-      detail: `Projected delivery (${endDateLabel}) is after the milestone due date (${dueDate}).`,
+      detail: `Projected delivery on ${releaseName} (${endDateLabel}) is after the milestone due date (${dueDate}).`,
     })
-
-    for (const f of groupFeatures) {
-      signals.push({
-        id: 'late_vs_milestone_due',
-        scope: 'feature',
-        targetKey: f.id,
-        severity: 'critical',
-        message: 'Behind schedule',
-        detail: `Release train window ends after the milestone due date (${dueDate}).`,
-      })
-    }
   }
 
   return signals
@@ -218,7 +256,8 @@ function evaluateMaintenanceSignals(ctx: RoadmapSignalContext): RoadmapSignal[] 
 
 export function evaluateRoadmapSignals(ctx: RoadmapSignalContext): RoadmapSignal[] {
   return [
-    ...evaluateLateVsDueSignals(ctx),
+    ...evaluateFeatureFreezeMissSignals(ctx),
+    ...evaluateMilestoneGroupDueSignals(ctx),
     ...evaluateStabilizationSignals(ctx),
     ...evaluateMaintenanceSignals(ctx),
   ]

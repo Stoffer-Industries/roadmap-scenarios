@@ -96,6 +96,39 @@ export function isFeatureCompletingInStabilizationWindow(
   return completionSprint > release.startSprint && completionSprint <= release.endSprint
 }
 
+/**
+ * Release train whose sprint window contains this completion (after previous train start, on or before end).
+ * Used to evaluate feature-freeze misses even when completion is after the normal delivery cutoff.
+ */
+export function findReleaseTrainForCompletionSprint(
+  completionSprint: number,
+  releases: ReleaseWindowLike[],
+): ReleaseWindowLike | null {
+  if (!Number.isFinite(completionSprint) || releases.length === 0) return null
+  const sorted = [...releases].sort((a, b) => a.startSprint - b.startSprint)
+  for (const release of sorted) {
+    const previousRelease = sorted
+      .filter((r) => r.startSprint < release.startSprint)
+      .sort((a, b) => b.startSprint - a.startSprint)[0]
+    const previousStart = previousRelease?.startSprint ?? 0
+    if (completionSprint > previousStart && completionSprint <= release.endSprint) {
+      return release
+    }
+  }
+  return null
+}
+
+/** True when completion is after release feature-freeze (startSprint) without allowed stabilization delivery. */
+export function isFeatureMissingFeatureFreeze(
+  feature: FeatureDeliveryLike,
+  completionSprint: number,
+  release: ReleaseWindowLike,
+): boolean {
+  if (completionSprint <= release.startSprint) return false
+  if (isFeatureCompletingInStabilizationWindow(feature, completionSprint, release)) return false
+  return true
+}
+
 /** Compare due date (ISO YYYY-MM-DD) to release train end at noon UTC. */
 export function isReleaseTrainEndAfterDueDate(
   releaseEndSprint: number,
@@ -105,4 +138,24 @@ export function isReleaseTrainEndAfterDueDate(
   const trainEndMs = releaseTrainLastCalendarDay(releaseEndSprint, anchorYear).getTime()
   const dueMs = new Date(`${dueDateYmd}T12:00:00.000Z`).getTime()
   return trainEndMs > dueMs
+}
+
+/**
+ * Latest release whose train end date still meets the milestone due date
+ * (train end is not strictly after the due date). This is the release whose
+ * feature freeze a feature must make to stay on schedule for that due date.
+ */
+export function findLatestReleaseMeetingDueDate(
+  dueDateYmd: string,
+  releases: ReleaseWindowLike[],
+  anchorYear: number = timelineAnchorYear(),
+): ReleaseWindowLike | null {
+  if (!dueDateYmd || releases.length === 0) return null
+  const sorted = [...releases].sort((a, b) => a.startSprint - b.startSprint)
+  let latest: ReleaseWindowLike | null = null
+  for (const release of sorted) {
+    if (isReleaseTrainEndAfterDueDate(release.endSprint, dueDateYmd, anchorYear)) continue
+    latest = release
+  }
+  return latest
 }
