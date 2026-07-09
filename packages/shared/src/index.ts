@@ -13,6 +13,8 @@ export {
   sprintDeployCalendarParts,
   sprintEndDeployDate,
   formatReleaseEndDate,
+  formatCalendarDate,
+  formatCalendarDateYmd,
   formatSprintDeployLabel,
 } from './sprintCalendar.js'
 export {
