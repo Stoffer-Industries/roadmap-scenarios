@@ -336,7 +336,9 @@ router.patch('/:id', async (req: Request, res: Response) => {
       return res.json(feature)
     }
 
-    if (allowStabilizationDelivery !== undefined && scenarioMeta) {
+    // Branch scenarios only — baseline placed features are rejected above; baseline
+    // unplaced features have no per-scenario stabilization override storage.
+    if (allowStabilizationDelivery !== undefined && scenarioMeta && !scenarioMeta.isDefault) {
       await prisma.$transaction(async tx => {
         if (title !== undefined || description !== undefined || projectId !== undefined || costSprints !== undefined || milestoneId !== undefined) {
           await tx.feature.update({

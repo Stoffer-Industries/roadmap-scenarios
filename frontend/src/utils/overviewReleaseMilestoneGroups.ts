@@ -164,13 +164,34 @@ export function computeMilestoneGroupsForRelease(
       }
 
       if (allCompleted && latestEndSprint > 0) {
+        // Prefer later delivery release on end-sprint ties so a stabilization-enabled
+        // twin does not map the group to an earlier train and drop it from Overview.
         const slowestFeature = groupFeatures.reduce((slowest, feature) => {
           const placement = placementMap.get(feature.id)
           if (!placement) return slowest
           const end = featureEndSprint(feature, placement)
           if (!slowest) return feature
           const slowestPlacement = placementMap.get(slowest.id)!
-          return end > featureEndSprint(slowest, slowestPlacement) ? feature : slowest
+          const slowestEnd = featureEndSprint(slowest, slowestPlacement)
+          if (end > slowestEnd) return feature
+          if (end < slowestEnd) return slowest
+
+          const stabilizationOverride = scenarioFeatureStabilizationOverrideMap?.get(feature.id)
+          const slowestStabilizationOverride =
+            scenarioFeatureStabilizationOverrideMap?.get(slowest.id)
+          const delivery = findDeliveryReleaseForFeatureCompletionSprint(
+            featureDeliveryProps(placement, stabilizationOverride),
+            end,
+            sortedReleases,
+          )
+          const slowestDelivery = findDeliveryReleaseForFeatureCompletionSprint(
+            featureDeliveryProps(slowestPlacement, slowestStabilizationOverride),
+            slowestEnd,
+            sortedReleases,
+          )
+          if (!delivery) return slowest
+          if (!slowestDelivery) return feature
+          return delivery.startSprint > slowestDelivery.startSprint ? feature : slowest
         }, null as Feature | null)
 
         if (!slowestFeature) return

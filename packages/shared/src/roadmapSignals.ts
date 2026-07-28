@@ -179,13 +179,45 @@ function evaluateMilestoneGroupDueSignals(ctx: RoadmapSignalContext): RoadmapSig
     const latestEnd = maxGroupCompletionEndSprint(groupFeatures, placementMap)
     if (latestEnd === null) continue
 
+    // Prefer later delivery release on end-sprint ties (non-stabilization over
+    // stabilization) so milestone-group lateness uses the stricter train.
     const slowestFeature = groupFeatures.reduce<FeatureForRoadmapSignals | null>((slowest, feature) => {
       const placement = placementMap.get(feature.id)
       if (!placement) return slowest
       const end = featureCompletionEndSprint(feature, placement)
       if (!slowest) return feature
       const slowestPlacement = placementMap.get(slowest.id)!
-      return end > featureCompletionEndSprint(slowest, slowestPlacement) ? feature : slowest
+      const slowestEnd = featureCompletionEndSprint(slowest, slowestPlacement)
+      if (end > slowestEnd) return feature
+      if (end < slowestEnd) return slowest
+
+      const delivery: FeatureDeliveryLike = {
+        allowStabilizationDelivery: featureAllowsStabilizationDelivery(
+          feature.id,
+          placementMap,
+          stabilizationMap,
+        ),
+      }
+      const slowestDeliveryProps: FeatureDeliveryLike = {
+        allowStabilizationDelivery: featureAllowsStabilizationDelivery(
+          slowest.id,
+          placementMap,
+          stabilizationMap,
+        ),
+      }
+      const deliveryRelease = findDeliveryReleaseForFeatureCompletionSprint(
+        delivery,
+        end,
+        sortedReleases,
+      )
+      const slowestDeliveryRelease = findDeliveryReleaseForFeatureCompletionSprint(
+        slowestDeliveryProps,
+        slowestEnd,
+        sortedReleases,
+      )
+      if (!deliveryRelease) return slowest
+      if (!slowestDeliveryRelease) return feature
+      return deliveryRelease.startSprint > slowestDeliveryRelease.startSprint ? feature : slowest
     }, null)
     if (!slowestFeature) continue
 
