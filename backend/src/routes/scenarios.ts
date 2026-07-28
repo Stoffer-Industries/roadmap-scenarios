@@ -512,34 +512,58 @@ router.patch('/:id/placements', async (req: Request, res: Response) => {
       unplacedStabilizationOverrides.map((o) => [o.featureId, o.allowStabilizationDelivery]),
     )
 
+    type PlacementIn = {
+      featureId: string
+      squadId: string
+      startSprint: number
+      displayOrder: number
+      costSprintsOverride?: number | null
+      milestoneIdOverride?: string | null
+      allowStabilizationDelivery?: boolean
+    }
+    const nextPlacements = placements as PlacementIn[]
+    const nextFeatureIds = new Set(nextPlacements.map((p) => p.featureId))
+
+    for (const p of nextPlacements) {
+      if (p.costSprintsOverride != null && p.costSprintsOverride < 1) {
+        return res.status(400).json({ message: 'costSprintsOverride must be at least 1 when set' })
+      }
+    }
+    for (const p of nextPlacements) {
+      const mo = p.milestoneIdOverride
+      if (mo !== undefined && mo !== null && !(await milestoneOverrideValueIsValid(prisma, mo))) {
+        return res.status(400).json({ message: 'Invalid milestoneIdOverride' })
+      }
+    }
+
+    // Features leaving the calendar: transfer placement flag ↔ unplaced override so the
+    // effective value survives (and stale overrides do not resurrect a cleared flag).
+    const featuresBecomingUnplaced = existingPlacements.filter((p) => !nextFeatureIds.has(p.featureId))
+    for (const prior of featuresBecomingUnplaced) {
+      if (prior.allowStabilizationDelivery) {
+        await prisma.scenarioFeatureStabilizationOverride.upsert({
+          where: { scenarioId_featureId: { scenarioId: id, featureId: prior.featureId } },
+          create: {
+            scenarioId: id,
+            featureId: prior.featureId,
+            allowStabilizationDelivery: true,
+          },
+          update: { allowStabilizationDelivery: true },
+        })
+      } else {
+        await prisma.scenarioFeatureStabilizationOverride.deleteMany({
+          where: { scenarioId: id, featureId: prior.featureId },
+        })
+      }
+    }
+
     await prisma.featurePlacement.deleteMany({
       where: { scenarioId: id },
     })
 
-    // Create new placements
-    if (placements.length > 0) {
-      type PlacementIn = {
-        featureId: string
-        squadId: string
-        startSprint: number
-        displayOrder: number
-        costSprintsOverride?: number | null
-        milestoneIdOverride?: string | null
-        allowStabilizationDelivery?: boolean
-      }
-      for (const p of placements as PlacementIn[]) {
-        if (p.costSprintsOverride != null && p.costSprintsOverride < 1) {
-          return res.status(400).json({ message: 'costSprintsOverride must be at least 1 when set' })
-        }
-      }
-      for (const p of placements as PlacementIn[]) {
-        const mo = p.milestoneIdOverride
-        if (mo !== undefined && mo !== null && !(await milestoneOverrideValueIsValid(prisma, mo))) {
-          return res.status(400).json({ message: 'Invalid milestoneIdOverride' })
-        }
-      }
+    if (nextPlacements.length > 0) {
       await prisma.featurePlacement.createMany({
-        data: (placements as PlacementIn[]).map(p => {
+        data: nextPlacements.map(p => {
           const priorPlacementStab = stabilizationByFeatureId.get(p.featureId)
           const unplacedOverrideStab = unplacedStabilizationByFeatureId.get(p.featureId)
           // Re-scheduling an existing placement: trust payload, else keep prior.
@@ -779,6 +803,30 @@ router.post('/:id/auto-schedule', async (req: Request, res: Response) => {
       },
     })
 
+    // Carry forward per-feature stabilization (placement, else unplaced override) across reschedule.
+    const [existingAutoPlacements, existingAutoStabilizationOverrides] = await Promise.all([
+      prisma.featurePlacement.findMany({
+        where: { scenarioId: id },
+        select: { featureId: true, allowStabilizationDelivery: true },
+      }),
+      prisma.scenarioFeatureStabilizationOverride.findMany({
+        where: { scenarioId: id },
+        select: { featureId: true, allowStabilizationDelivery: true },
+      }),
+    ])
+    const priorStabByFeatureId = new Map(
+      existingAutoPlacements.map((p) => [p.featureId, p.allowStabilizationDelivery]),
+    )
+    const unplacedStabByFeatureId = new Map(
+      existingAutoStabilizationOverrides.map((o) => [o.featureId, o.allowStabilizationDelivery]),
+    )
+    const effectiveStabilizationForAutoSchedule = (featureId: string): boolean => {
+      if (priorStabByFeatureId.has(featureId)) {
+        return priorStabByFeatureId.get(featureId) === true
+      }
+      return unplacedStabByFeatureId.get(featureId) === true
+    }
+
     // Clear existing placements and create new ones
     await prisma.featurePlacement.deleteMany({
       where: { scenarioId: id },
@@ -789,6 +837,7 @@ router.post('/:id/auto-schedule', async (req: Request, res: Response) => {
         data: placements.map(p => ({
           scenarioId: id,
           ...p,
+          allowStabilizationDelivery: effectiveStabilizationForAutoSchedule(p.featureId),
         })),
       })
     }

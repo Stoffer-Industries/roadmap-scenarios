@@ -77,14 +77,12 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
       featurePlacedInCurrentScenario,
     })
 
-  const stabilizationLockedOnBaseline =
-    isEditing &&
-    isPerScenarioFieldLockedOnBaseline('allowStabilizationDelivery', {
-      isDefaultScenario: selectedScenarioIsDefault,
-      featurePlacedInCurrentScenario,
-    })
+  // Baseline has no storage for this flag when unplaced (overrides are branch-only), and
+  // placed baseline values are read-only — disable for the whole default scenario.
+  const stabilizationLockedOnBaseline = selectedScenarioIsDefault
 
   const canSetMilestoneOnCreate = !!currentScenarioId && !selectedScenarioIsDefault
+  const canSetStabilizationOnCreate = !!currentScenarioId && !selectedScenarioIsDefault
   const showMilestoneField = isEditing || canSetMilestoneOnCreate
 
   useEffect(() => {
@@ -189,7 +187,9 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
         projectId: formData.projectId || undefined,
         milestoneId: canSetMilestoneOnCreate ? formData.milestoneId || undefined : undefined,
         costSprints: parsedCost,
-        allowStabilizationDelivery: formData.allowStabilizationDelivery,
+        ...(canSetStabilizationOnCreate
+          ? { allowStabilizationDelivery: formData.allowStabilizationDelivery }
+          : {}),
         ...(currentScenarioId ? { scenarioId: currentScenarioId } : {}),
       }
       createMutation.mutate(data)
@@ -366,7 +366,7 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
                       </p>
                       {stabilizationLockedOnBaseline ? (
                         <p className="mt-1 text-xs text-amber-800">
-                          Stabilization delivery is per scenario for placed features on the baseline. Switch to a
+                          Stabilization delivery is per scenario and cannot be edited on the baseline. Switch to a
                           branch scenario in the header to change it.
                         </p>
                       ) : null}
