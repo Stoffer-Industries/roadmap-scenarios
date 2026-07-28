@@ -504,6 +504,13 @@ router.patch('/:id/placements', async (req: Request, res: Response) => {
     const stabilizationByFeatureId = new Map(
       existingPlacements.map((p) => [p.featureId, p.allowStabilizationDelivery]),
     )
+    const unplacedStabilizationOverrides = await prisma.scenarioFeatureStabilizationOverride.findMany({
+      where: { scenarioId: id },
+      select: { featureId: true, allowStabilizationDelivery: true },
+    })
+    const unplacedStabilizationByFeatureId = new Map(
+      unplacedStabilizationOverrides.map((o) => [o.featureId, o.allowStabilizationDelivery]),
+    )
 
     await prisma.featurePlacement.deleteMany({
       where: { scenarioId: id },
@@ -532,21 +539,29 @@ router.patch('/:id/placements', async (req: Request, res: Response) => {
         }
       }
       await prisma.featurePlacement.createMany({
-        data: (placements as PlacementIn[]).map(p => ({
-          scenarioId: id,
-          featureId: p.featureId,
-          squadId: p.squadId,
-          startSprint: p.startSprint,
-          displayOrder: p.displayOrder,
-          costSprintsOverride:
-            p.costSprintsOverride === undefined || p.costSprintsOverride === null ? null : p.costSprintsOverride,
-          milestoneIdOverride:
-            p.milestoneIdOverride === undefined || p.milestoneIdOverride === null ? null : p.milestoneIdOverride,
-          allowStabilizationDelivery:
-            p.allowStabilizationDelivery ??
-            stabilizationByFeatureId.get(p.featureId) ??
-            false,
-        })),
+        data: (placements as PlacementIn[]).map(p => {
+          const priorPlacementStab = stabilizationByFeatureId.get(p.featureId)
+          const unplacedOverrideStab = unplacedStabilizationByFeatureId.get(p.featureId)
+          // Re-scheduling an existing placement: trust payload, else keep prior.
+          // First-time schedule: preserve unplaced branch override even if client sends false.
+          const allowStabilizationDelivery =
+            priorPlacementStab !== undefined
+              ? (p.allowStabilizationDelivery ?? priorPlacementStab)
+              : p.allowStabilizationDelivery === true || unplacedOverrideStab === true
+
+          return {
+            scenarioId: id,
+            featureId: p.featureId,
+            squadId: p.squadId,
+            startSprint: p.startSprint,
+            displayOrder: p.displayOrder,
+            costSprintsOverride:
+              p.costSprintsOverride === undefined || p.costSprintsOverride === null ? null : p.costSprintsOverride,
+            milestoneIdOverride:
+              p.milestoneIdOverride === undefined || p.milestoneIdOverride === null ? null : p.milestoneIdOverride,
+            allowStabilizationDelivery,
+          }
+        }),
       })
     }
 

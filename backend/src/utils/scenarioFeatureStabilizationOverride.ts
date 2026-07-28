@@ -25,6 +25,9 @@ export async function applyScenarioAllowStabilizationDelivery(
     select: { id: true },
   })
 
+  // Baseline placements are read-only for this flag (same as cost/milestone).
+  if (isDefaultScenario) return
+
   if (placement) {
     await prisma.featurePlacement.update({
       where: { scenarioId_featureId: { scenarioId, featureId } },
@@ -32,8 +35,6 @@ export async function applyScenarioAllowStabilizationDelivery(
     })
     return
   }
-
-  if (isDefaultScenario) return
 
   if (allowStabilizationDelivery) {
     await prisma.scenarioFeatureStabilizationOverride.upsert({

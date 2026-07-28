@@ -611,7 +611,10 @@ export default function CalendarView() {
             scenarioFeatureMilestoneOverrideByFeatureId.get(feature.id)
           )
         : null
-    const draggedStabilizationDelivery = placementForDragged?.allowStabilizationDelivery ?? false
+    const draggedStabilizationDelivery =
+      placementForDragged?.allowStabilizationDelivery ??
+      scenarioFeatureStabilizationOverrideByFeatureId.get(featureId)?.allowStabilizationDelivery ??
+      false
     if (!feature) {
       resetDragState()
       return
